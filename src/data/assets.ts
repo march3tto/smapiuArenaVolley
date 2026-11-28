@@ -91,5 +91,14 @@ export const OPPONENT_LOGOS: Record<string, number> = {
   'tonno-callipo-calabria': require('../../assets/opponents/tonno-callipo-calabria.jpg'),
   'v-v-modena': require('../../assets/opponents/v-v-modena.png'),
   'zero5-castellana-grotte': require('../../assets/opponents/zero5-castellana-grotte.jpg'),
+  // nomi ufficiali delle squadre del girone (tabella squadre, con la sigla della provincia): stessi loghi.
+  // Servono alla giornata e alle amichevoli senza logo nel database
+  'co-ge-vesuvio-oplonti-na': require('../../assets/opponents/co-ge-vesuvio-oplonti.jpg'),
+  'banca-annia-aduna-women-pd': require('../../assets/opponents/banca-annia-aduna-padova.jpg'),
+  'atlantic-fluid-tech-mod-v-mo': require('../../assets/opponents/v-v-modena.png'),
+  'olimpia-di-navigazione-rv': require('../../assets/opponents/olimpia-di-navigazione-ravenna.jpg'),
+  'azimut-giorgione-tv': require('../../assets/opponents/azimut-giorgione.jpg'),
+  'tonno-callipo-calabria-vv': require('../../assets/opponents/tonno-callipo-calabria.jpg'),
+  'zero5-castellana-grotte-ba': require('../../assets/opponents/zero5-castellana-grotte.jpg'),
 };
 
