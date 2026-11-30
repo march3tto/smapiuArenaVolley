@@ -92,13 +92,13 @@ export function MatchRow({ match: m, liveSets, onPress }: Props) {
           {m.sets && m.sets.length && played ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs }}>
               {m.sets.map((s, i) => {
-                // set vinto: in grassetto i punti di Smapiù, la casella resta uguale per tutti i set
+                // come nelle gare della giornata: in grassetto il punteggio più alto, senza sfondo né bordo
                 const w = s.our > s.opp;
                 const ours = <Txt w={w ? 800 : 500} size={12} tnum>{s.our}</Txt>;
-                const theirs = <Txt w={500} size={12} tnum>{s.opp}</Txt>;
+                const theirs = <Txt w={s.opp > s.our ? 800 : 500} size={12} tnum>{s.opp}</Txt>;
                 return (
                   <View key={i} accessibilityLabel={`Set ${i + 1}: ${homeIsUs ? s.our : s.opp}–${homeIsUs ? s.opp : s.our}${w ? ', vinto' : ', perso'}`}
-                    style={{ flexDirection: 'row', paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: 8, backgroundColor: c.fill }}>
+                    style={{ flexDirection: 'row', paddingHorizontal: space.sm - 2 }}>
                     {homeIsUs ? ours : theirs}
                     <Txt w={500} size={12}>–</Txt>
                     {homeIsUs ? theirs : ours}

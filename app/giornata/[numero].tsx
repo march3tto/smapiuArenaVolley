@@ -18,7 +18,7 @@ import { setWinner } from '@/lib/volley';
 import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { LeagueGame } from '@/types';
-import { blue, palette, space } from '@/theme/colors';
+import { space } from '@/theme/colors';
 
 /** Altezza della barra con freccia e titolo */
 const HEADER_H = 44;
@@ -186,9 +186,6 @@ function GiornataPage({ numero, girone }: { numero: number; girone: string }) {
 const ordina = (gs: LeagueGame[]) =>
   [...gs].sort((a, b) => Number(b.matchId != null) - Number(a.matchId != null) || new Date(a.date).getTime() - new Date(b.date).getTime());
 
-/** Bordo dei set vinti: casa in oro, ospite in azzurro (lo stesso in entrambi i temi), come la barra sotto il nome */
-const COLORI_SET = { home: palette.gold, away: blue[200] };
-
 function GameRow({ game: g, onPress }: { game: LeagueGame; onPress?: () => void }) {
   const { c } = useTheme();
   const ours = g.matchId != null;
@@ -213,7 +210,7 @@ function GameRow({ game: g, onPress }: { game: LeagueGame; onPress?: () => void 
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Team name={g.home} logo={g.homeLogo} won={hasScore && (g.homeSets ?? 0) > (g.awaySets ?? 0) && played} dot={conParziali ? COLORI_SET.home : undefined} />
+        <Team name={g.home} logo={g.homeLogo} won={hasScore && (g.homeSets ?? 0) > (g.awaySets ?? 0) && played} />
         <View style={{ minWidth: 72, alignItems: 'center' }}>
           {hidden ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -229,19 +226,18 @@ function GameRow({ game: g, onPress }: { game: LeagueGame; onPress?: () => void 
             </View>
           )}
         </View>
-        <Team name={g.away} logo={g.awayLogo} won={hasScore && (g.awaySets ?? 0) > (g.homeSets ?? 0) && played} dot={conParziali ? COLORI_SET.away : undefined} />
+        <Team name={g.away} logo={g.awayLogo} won={hasScore && (g.awaySets ?? 0) > (g.homeSets ?? 0) && played} />
       </View>
 
       {conParziali && g.sets ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs }}>
           {g.sets.map((s, i) => {
-            // in diretta il set aperto non ha ancora una vincitrice: si colora solo quando è chiuso
+            // in grassetto il punteggio più alto; in diretta il set aperto non ha ancora una vincitrice
             const chiuso = played ? (s.home > s.away ? 'us' : s.away > s.home ? 'opp' : null) : setWinner(i + 1, { our: s.home, opp: s.away });
             const vince = chiuso === 'us' ? 'home' : chiuso === 'opp' ? 'away' : null;
             return (
               <View key={i} accessibilityLabel={`Set ${i + 1}: ${s.home} a ${s.away}`}
-                style={{ flexDirection: 'row', paddingHorizontal: space.sm - 2, paddingVertical: space.xs - 2, borderRadius: 8, backgroundColor: c.fill,
-                  borderWidth: 2, borderColor: vince ? COLORI_SET[vince] : 'transparent' }}>
+                style={{ flexDirection: 'row', paddingHorizontal: space.sm - 2 }}>
                 <Txt w={vince === 'home' ? 800 : 500} size={12} tnum>{s.home}</Txt>
                 <Txt w={500} size={12}>–</Txt>
                 <Txt w={vince === 'away' ? 800 : 500} size={12} tnum>{s.away}</Txt>
@@ -254,13 +250,11 @@ function GameRow({ game: g, onPress }: { game: LeagueGame; onPress?: () => void 
   );
 }
 
-/** dot: colore dei set vinti dalla squadra, mostrato sotto il nome come legenda dei parziali */
-function Team({ name, logo, won, dot }: { name: string; logo?: LeagueGame['homeLogo']; won: boolean; dot?: string }) {
+function Team({ name, logo, won }: { name: string; logo?: LeagueGame['homeLogo']; won: boolean }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: space.sm }}>
       <TeamBadge name={name} logo={logo} size={44} />
       <Txt w={won ? 800 : 700} size={11.5} center numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{name}</Txt>
-      {dot ? <View style={{ width: 34, height: 4, borderRadius: 2, backgroundColor: dot, marginTop: -2 }} /> : null}
     </View>
   );
 }
