@@ -11,7 +11,8 @@
     "build:web": "expo export -p web --output-dir dist && node scripts/build-sw.mjs dist",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "test": "node --test src/lib/*.test.ts"
+    "test": "node --test src/lib/*.test.ts",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@expo-google-fonts/encode-sans-condensed": "^0.4.2",
@@ -54,6 +55,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "patch-package": "^8.0.1",
     "typescript": "~6.0.3",
     "workbox-build": "^7.4.1"
   },

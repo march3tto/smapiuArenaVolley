@@ -1,0 +1,18 @@
+diff --git a/node_modules/react-native-webview/apple/RNCWebViewImpl.m b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
+index 3890426..54698d7 100644
+--- a/node_modules/react-native-webview/apple/RNCWebViewImpl.m
++++ b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
+@@ -570,6 +570,13 @@ - (void)didMoveToWindow
+     if ([_webView.scrollView respondsToSelector:@selector(setContentInsetAdjustmentBehavior:)]) {
+       _webView.scrollView.contentInsetAdjustmentBehavior = _savedContentInsetAdjustmentBehavior;
+     }
++#if defined(__IPHONE_26_0) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_26_0
++    // iOS 26: niente sfumatura sfocata ("scroll edge effect") sotto la barra di stato e in basso
++    if (@available(iOS 26.0, *)) {
++      _webView.scrollView.topEdgeEffect.hidden = YES;
++      _webView.scrollView.bottomEdgeEffect.hidden = YES;
++    }
++#endif
+ #endif  // !TARGET_OS_OSX
+ 
+ #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 130000 /* __IPHONE_13_0 */

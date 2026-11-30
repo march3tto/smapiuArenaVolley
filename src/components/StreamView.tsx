@@ -17,6 +17,9 @@ export function StreamView({ stream }: { stream: Stream }) {
       allowsBackForwardNavigationGestures={stream.kind === 'web'}
       // il player YouTube non deve aprire altre pagine dentro la finestrella
       setSupportMultipleWindows={false}
+      // il player non scorre e non subisce gli inset dell'area sicura (a schermo intero parte da top: 0)
+      contentInsetAdjustmentBehavior="never"
+      scrollEnabled={false}
     />
   );
 }
