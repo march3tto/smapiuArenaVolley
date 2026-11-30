@@ -16,8 +16,8 @@ export interface Recuperatore {
   recupera(domanda: string, limite?: number): Promise<Blocco[]>;
 }
 
-const MAX_CARATTERI_BLOCCO = 2500;
-const MAX_CARATTERI_CONTESTO = 9000;
+const MAX_CARATTERI_BLOCCO = 1800;
+const MAX_CARATTERI_CONTESTO = 5000;
 
 type RigaRpc = { titolo: string; testo: string; url_origine: string | null; tipo: string; rank: number };
 

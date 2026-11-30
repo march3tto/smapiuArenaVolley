@@ -17,13 +17,20 @@ const CORS = {
 };
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-// in ordine di preferenza: se la chiave non ha accesso a un modello si prova il successivo (GROQ_MODEL per primo)
-const MODELLI = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+// in ordine di preferenza (GROQ_MODEL per primo). Ogni modello Groq ha limiti al minuto separati (sul piano gratuito
+// pochi token al minuto): se uno è al limite si passa al successivo. Si usano solo quelli abilitati per la chiave.
+const MODELLI = [
+  'openai/gpt-oss-120b',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'openai/gpt-oss-20b',
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
+];
 const LIMITE_GIORNO = Number(Deno.env.get('ASSISTENTE_LIMITE_GIORNO') ?? 20) || 20;
 const MAX_GIRI_TOOL = 4;
 const MAX_STORICO = 10;
 const MAX_CARATTERI_MSG = 1000;
-const MAX_CARATTERI_TOOL = 8000;
+const MAX_CARATTERI_TOOL = 5000;
 
 const RIFIUTO =
   'Mi spiace, ma posso aiutarti solo con le informazioni relative alla nostra società di pallavolo e ai contenuti presenti nell\'app.';
@@ -45,7 +52,7 @@ function systemPrompt(stagione?: string) {
 Oggi è ${adesso} (ora italiana).${stagione ? ` Stagione corrente: ${stagione}.` : ''}
 
 AMBITI CONSENTITI (solo questi):
-1. La società: partite, risultati, partita live, classifica, rosa, staff, news, video e podcast, sponsor, convenzioni,
+1. La società: partite, risultati, statistiche delle partite, partita live, classifica, rosa, staff, news, video e podcast, sponsor, convenzioni,
    e le informazioni della base di conoscenza (FAQ, sito ufficiale, regolamenti: orari, palestre, iscrizioni, contatti pubblici, storia).
 2. Pallavolo in generale: regole, ruoli, fondamentali, campionati, terminologia.
 
@@ -69,6 +76,9 @@ REGOLE:
 - Nelle risposte chiama la prima squadra (Serie A3) "Smapiù Arena Volley Team", mai "Prima squadra".
 - Le date nei dati dei tool sono già in ora italiana.
 - Nei risultati "nostri_set_vinti" sono i set vinti da Smapiù Arena Volley.
+- Per una giornata precisa ("2ª giornata", "statistiche della giornata 5") usa il tool partita_giornata. Se mancano le
+  statistiche dettagliate, dai comunque risultato e parziali e dì che le statistiche di quella partita non sono disponibili.
+- Senza squadra indicata intendi la Smapiù Arena Volley Team (prima squadra).
 - Rispondi in italiano (o nella lingua dell'utente se scrive in un'altra lingua).
 
 STILE DELLE RISPOSTE (è una chat su smartphone):
@@ -99,6 +109,11 @@ const tool = (name: string, description: string, properties: Record<string, unkn
 const TOOLS = [
   tool('prossime_partite', 'Prossime partite in programma della società (data, avversario, casa/trasferta, sede)', { ...paramLivello, ...paramLimite }),
   tool('ultimi_risultati', 'Risultati delle ultime partite giocate (set e parziali)', { ...paramLivello, ...paramLimite }),
+  tool('partita_giornata', 'Partita di una giornata di campionato: risultato, parziali e statistiche di attacco per giocatrice (se disponibili)', {
+    giornata: { type: 'integer', minimum: 1, description: 'Numero della giornata' },
+    fase: { type: 'string', enum: ['andata', 'ritorno'], description: 'Ometti se non specificata' },
+    ...paramLivello,
+  }),
   tool('partita_live', 'Partita in corso in questo momento con punteggio dei set'),
   tool('classifica', 'Classifica del campionato della stagione corrente', {
     girone: { type: 'string', description: 'Girone, se noto. Ometti per tutti.' },
@@ -179,6 +194,44 @@ const ESEGUI: Record<string, (c: Ctx, a: Args) => Promise<unknown>> = {
     if (livello(a)) q = q.eq('livello_squadra', livello(a));
     const rs = leggibili(conDate(await righe(q), 'data_partita'));
     return rs.length ? rs : { info: 'Nessuna partita conclusa' };
+  },
+
+  async partita_giornata({ db, stagioneId }, a) {
+    const giornata = Math.trunc(Number(a.giornata));
+    if (!(giornata > 0)) return { errore: 'Specifica il numero della giornata' };
+    let q = perStagione(
+      db.from('partite')
+        .select('id, data_partita, avversario, casa_trasferta, sede, livello_squadra, giornata, fase, stato, nostri_set_vinti, set_vinti_avversario, parziali, rinuncia')
+        .eq('nostra_partita', true)
+        .eq('giornata', giornata)
+        .eq('livello_squadra', livello(a) ?? 'prima_squadra')
+        .order('data_partita'),
+      stagioneId,
+    );
+    if (a.fase === 'andata' || a.fase === 'ritorno') q = q.eq('fase', a.fase);
+    const partite = await righe(q);
+    if (!partite.length) return { info: `Nessuna partita trovata per la giornata ${giornata}` };
+
+    const stats = await righe(
+      db.from('statistiche_attacco')
+        .select('partita_id, squadra, numero_set, numero_maglia, nome, tentativi, errori, murati, punti')
+        .in('partita_id', partite.map((p) => p.id)),
+    );
+    return leggibili(conDate(partite, 'data_partita')).map((riga) => {
+      const { id, ...p } = riga as Riga;
+      const mie = stats.filter((s) => s.partita_id === id);
+      if (!mie.length) return { ...p, statistiche: 'non disponibili per questa partita' };
+      // totali per giocatrice sui set registrati
+      const perGiocatrice = new Map<string, Riga>();
+      for (const s of mie) {
+        const k = `${s.squadra}|${s.numero_maglia}|${s.nome}`;
+        const t = perGiocatrice.get(k) ?? { squadra: s.squadra === 'nostra' ? 'Smapiù Arena Volley' : 'avversaria', numero_maglia: s.numero_maglia, nome: s.nome, tentativi: 0, punti: 0, errori: 0, murati: 0 };
+        for (const c of ['tentativi', 'punti', 'errori', 'murati']) t[c] = Number(t[c]) + (Number(s[c]) || 0);
+        perGiocatrice.set(k, t);
+      }
+      const setRegistrati = [...new Set(mie.map((s) => s.numero_set))].sort();
+      return { ...p, statistiche_attacco: { set_registrati: setRegistrati, giocatrici: [...perGiocatrice.values()] } };
+    });
   },
 
   async partita_live({ db }) {
@@ -296,6 +349,33 @@ function pulisciStorico(raw: unknown): Msg[] | null {
 // deno-lint-ignore no-explicit-any
 type Risposta = { choices?: { message?: any }[] };
 
+/** Modelli abilitati per la chiave, letti una volta per istanza: evita chiamate a vuoto su modelli non disponibili (404) */
+let modelliChiave: Promise<Set<string> | null> | undefined;
+function modelliDisponibili(key: string): Promise<Set<string> | null> {
+  modelliChiave ??= fetch('https://api.groq.com/openai/v1/models', {
+    headers: { Authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(4000),
+  })
+    .then(async (r) => (r.ok ? new Set<string>(((await r.json()).data ?? []).map((m: { id: string }) => m.id)) : null))
+    .catch(() => null);
+  return modelliChiave.then((s) => {
+    if (!s) modelliChiave = undefined; // errore: si riprova alla prossima richiesta
+    return s;
+  });
+}
+
+/** Attesa suggerita da Groq su un 429 ("try again in 4.77s" / "735ms"), in millisecondi */
+function attesaSuggerita(res: Response, body: string): number {
+  const m = body.match(/try again in (?:(\d+)m)?([\d.]+)(ms|s)/i);
+  if (m) return (Number(m[1] ?? 0) * 60 + Number(m[2]) / (m[3] === 'ms' ? 1000 : 1)) * 1000;
+  const h = Number(res.headers.get('retry-after'));
+  return h > 0 ? h * 1000 : 5000;
+}
+/** Oltre questa attesa non conviene aspettare: si risponde che il servizio è occupato */
+const MAX_ATTESA_429_MS = 10000;
+
+class Occupato extends Error {}
+
 /** Tempo massimo di una singola chiamata a Groq: oltre si passa al modello successivo */
 const TIMEOUT_GROQ_MS = 12000;
 /** Tempo massimo complessivo: la risposta deve arrivare prima del timeout del client (45 s) */
@@ -303,7 +383,10 @@ const SCADENZA_TOTALE_MS = 38000;
 
 // deno-lint-ignore no-explicit-any
 async function chiamaGroq(key: string, modelli: string[], messages: any[], conTool: boolean, scadenza: number): Promise<{ out: Risposta; modelli: string[] }> {
-  for (let i = 0; i < modelli.length; i++) {
+  // due passate: se nella prima tutti i modelli sono al limite al minuto, si aspetta il minimo suggerito e si riprova
+  for (let passata = 0; passata < 2; passata++) {
+    let attesa = Infinity;
+    for (let i = 0; i < modelli.length; i++) {
     const model = modelli[i];
     for (let tentativo = 0; tentativo < 2; tentativo++) {
       const resta = scadenza - Date.now();
@@ -322,7 +405,8 @@ async function chiamaGroq(key: string, modelli: string[], messages: any[], conTo
           tool_choice: conTool ? 'auto' : 'none',
           temperature: 0.2,
           // i modelli gpt-oss ragionano prima di rispondere: servono più token e poco ragionamento
-          ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low', max_completion_tokens: 1500 } : { max_completion_tokens: 500 }),
+          // (i token massimi contano nel limite al minuto: tenerli bassi)
+          ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low', max_completion_tokens: 900 } : { max_completion_tokens: 500 }),
           }),
         });
       } catch (e) {
@@ -336,11 +420,20 @@ async function chiamaGroq(key: string, modelli: string[], messages: any[], conTo
       console.error('Groq', model, res.status, body.slice(0, 300));
       // tool call malformata (tool_use_failed): di solito basta riprovare una volta
       if (res.status === 400 && body.includes('tool_use_failed')) continue;
-      // limite di richieste/token al minuto (429), modello sovraccarico (5xx), modello non disponibile (404):
-      // ogni modello Groq ha limiti separati, quindi si prova il successivo invece di fermarsi
-      if (res.status === 429 || res.status >= 500 || res.status === 404 || body.includes('model_not_found') || body.includes('model_decommissioned')) break;
+      // limite al minuto: si prova il modello successivo, ricordando quanto bisognerebbe aspettare questo
+      if (res.status === 429) {
+        attesa = Math.min(attesa, attesaSuggerita(res, body));
+        break;
+      }
+      // modello sovraccarico (5xx) o non disponibile (404): si prova il successivo
+      if (res.status >= 500 || res.status === 404 || body.includes('model_not_found') || body.includes('model_decommissioned')) break;
       throw new Error(`Groq ${res.status}`);
     }
+    }
+    if (attesa === Infinity) break;
+    const margine = scadenza - Date.now() - 4000;
+    if (passata > 0 || attesa > MAX_ATTESA_429_MS || attesa > margine) throw new Occupato('Groq 429');
+    await new Promise((r) => setTimeout(r, attesa + 250));
   }
   throw new Error('Nessun modello Groq disponibile');
 }
@@ -406,7 +499,10 @@ Deno.serve(async (req) => {
       ...storico,
     ];
     const scelto = Deno.env.get('GROQ_MODEL');
-    let modelli = scelto ? [scelto, ...MODELLI.filter((m) => m !== scelto)] : MODELLI;
+    const candidati = scelto ? [scelto, ...MODELLI.filter((m) => m !== scelto)] : MODELLI;
+    const abilitati = await modelliDisponibili(key);
+    const filtrati = abilitati ? candidati.filter((m) => abilitati.has(m)) : [];
+    let modelli = filtrati.length ? filtrati : candidati;
 
     const scadenza = inizio + SCADENZA_TOTALE_MS;
     for (let giro = 0; giro < MAX_GIRI_TOOL; giro++) {
@@ -438,6 +534,9 @@ Deno.serve(async (req) => {
   } catch (e) {
     // solo errori tecnici nei log, mai il testo delle domande
     console.error('assistente:', e instanceof Error ? e.message : e);
+    if (e instanceof Occupato) {
+      return json({ reply: 'In questo momento ricevo troppe domande insieme: riprova tra qualche secondo.' });
+    }
     return json({ error: 'Il servizio non è disponibile in questo momento, riprova tra poco.' }, 502);
   }
 });
