@@ -141,7 +141,7 @@ function Riflettore({ rect, W, H }: { rect: Rettangolo; W: number; H: number }) 
   );
 }
 
-/** Fumetto giallo con la freccia verso l'elemento: sotto se l'elemento è nella metà alta, sopra altrimenti */
+/** Fumetto bianco con bordo blu e la freccia verso l'elemento: sotto se l'elemento è nella metà alta, sopra altrimenti */
 function Fumetto({ passo, W, H, ultimo, onAvanti, onSalta }: {
   passo: Passo; W: number; H: number; ultimo: boolean; onAvanti: () => void; onSalta: () => void;
 }) {
@@ -162,25 +162,25 @@ function Fumetto({ passo, W, H, ultimo, onAvanti, onSalta }: {
       <View pointerEvents="none" style={{
         position: 'absolute', left: frecciaX, width: 0, height: 0,
         borderLeftWidth: FRECCIA, borderRightWidth: FRECCIA, borderLeftColor: 'transparent', borderRightColor: 'transparent',
-        ...(sotto ? { top: -FRECCIA, borderBottomWidth: FRECCIA, borderBottomColor: palette.gold } : { bottom: -FRECCIA, borderTopWidth: FRECCIA, borderTopColor: palette.gold }),
+        ...(sotto ? { top: -FRECCIA, borderBottomWidth: FRECCIA, borderBottomColor: palette.blue } : { bottom: -FRECCIA, borderTopWidth: FRECCIA, borderTopColor: palette.blue }),
       }} />
-      <View style={{ backgroundColor: palette.gold, borderRadius: 18, padding: space.md, gap: space.sm,
+      <View style={{ backgroundColor: palette.white, borderWidth: 2, borderColor: palette.blue, borderRadius: 18, padding: space.md, gap: space.sm,
         shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm }}>
-          <Txt w={800} size={18} color={palette.onGold} accessibilityRole="header">{p.titolo}</Txt>
-          <Txt w={700} size={12} color={palette.onGold} style={{ opacity: 0.7 }}>{`${indice + 1} di ${PASSI.length}`}</Txt>
+          <Txt w={800} size={18} color={palette.navy} accessibilityRole="header">{p.titolo}</Txt>
+          <Txt w={700} size={12} color={palette.navy} style={{ opacity: 0.7 }}>{`${indice + 1} di ${PASSI.length}`}</Txt>
         </View>
-        <Txt size={14.5} color={palette.onGold} style={{ lineHeight: 20 }}>{p.testo}</Txt>
+        <Txt size={14.5} color={palette.navy} style={{ lineHeight: 20 }}>{p.testo}</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: ultimo ? 'flex-end' : 'space-between', marginTop: space.xs }}>
           {ultimo ? null : (
             <Pressy onPress={onSalta} hitSlop={8} accessibilityRole="button" accessibilityLabel="Salta la guida" style={{ paddingVertical: space.xs }}>
-              <Txt w={700} size={14} color={palette.onGold}>Salta</Txt>
+              <Txt w={700} size={14} color={palette.navy}>Salta</Txt>
             </Pressy>
           )}
           <Pressy onPress={onAvanti} scaleTo={0.94} accessibilityRole="button"
             accessibilityLabel={ultimo ? 'Inizia a usare l\'app' : 'Avanti, passo successivo'}
-            style={{ backgroundColor: palette.onGold, borderRadius: 999, paddingHorizontal: space.md + 4, paddingVertical: space.sm }}>
-            <Txt w={800} size={14} color={palette.gold}>{ultimo ? 'Inizia' : 'Avanti'}</Txt>
+            style={{ backgroundColor: palette.blue, borderRadius: 999, paddingHorizontal: space.md + 4, paddingVertical: space.sm }}>
+            <Txt w={800} size={14} color={palette.white}>{ultimo ? 'Inizia' : 'Avanti'}</Txt>
           </Pressy>
         </View>
       </View>

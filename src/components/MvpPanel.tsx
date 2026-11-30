@@ -208,8 +208,8 @@ export function MvpPanel({ match, awayMatch, teams, events, set, finished, onLea
 
       {/* riepilogo: la più votata, tutto al centro: nome, stemma con il numero, voti */}
       {/* card compatta al centro, non a tutta larghezza */}
-      {/* larghezza fissa e bordo oro più spesso, così si distingue dalle altre card e non cambia misura con o senza voti */}
-      <View style={{ alignSelf: 'center', width: 220, borderRadius: radius.md, borderWidth: 2, borderColor: palette.gold, backgroundColor: 'rgba(255,213,3,0.08)',
+      {/* larghezza fissa, senza bordo né sfondo: non cambia misura con o senza voti */}
+      <View style={{ alignSelf: 'center', width: 220,
         paddingVertical: space.sm + 2, paddingHorizontal: space.md, gap: space.xs + 2, alignItems: 'center' }}>
         {leader ? (
           <LeaderBody p={leader.p} team={leader.team} best={best} total={total} />
