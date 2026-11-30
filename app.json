@@ -11,7 +11,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "it.arenavolleyteam.app",
       "infoPlist": {
-        "CFBundleDisplayName": "Smapiù Arena Volley",
+        "CFBundleDisplayName": "Smapiù Arena",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -62,7 +62,7 @@
       "./modules/pip-diretta/app.plugin.js",
       [
         "./plugins/nome-android.js",
-        "Smapiù Arena Volley"
+        "Smapiù Arena"
       ]
     ],
     "extra": {
