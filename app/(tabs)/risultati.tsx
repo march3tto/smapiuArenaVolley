@@ -28,7 +28,7 @@ const OPTIONS: { value: Exclude<Filter, 'standings'>; label: string }[] = [
 const FILTERS = [...OPTIONS.map((o) => o.value as string), 'standings'];
 
 export default function Risultati() {
-  const { c } = useTheme();
+  const { c, mode } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ filter?: string }>();
   const [filter, setFilter] = useState<Filter>('future');
@@ -55,10 +55,11 @@ export default function Risultati() {
       <SectionHeader big title="Risultati" subtitle="Calendario e classifica Serie A3 femminile, girone B." />
       {/* con la classifica aperta nessuna tab è sottolineata; il podio resta fisso a destra, fuori dallo scorrimento */}
       <SegmentedControl options={OPTIONS} value={filter === 'standings' ? null : filter} onChange={setFilter}
+        trailingActive={filter === 'standings'}
         trailing={(
-          <IconButton label="Classifica" size={40} active={filter === 'standings'} onPress={() => setFilter('standings')}
-            style={filter === 'standings' ? undefined : { backgroundColor: c.fill2, borderWidth: 0 }}>
-            <PodiumIcon size={21} color={filter === 'standings' ? palette.onGold : c.accent} />
+          // la classifica scelta si segna con la sottolineatura gialla, come le tab: il pulsante non cambia colore
+          <IconButton label="Classifica" size={40} onPress={() => setFilter('standings')} style={{ backgroundColor: c.fill2, borderWidth: 0 }}>
+            <PodiumIcon size={21} color={mode === 'dark' ? palette.gold : palette.blue} />
           </IconButton>
         )} />
       {filter === 'standings' ? (

@@ -14,6 +14,8 @@ interface Props<T extends string> {
   stretch?: boolean;
   /** elemento fisso a destra, fuori dallo scorrimento (es. il pulsante della classifica) */
   trailing?: ReactNode;
+  /** true: l'elemento a destra è la voce scelta e ha lui la sottolineatura gialla */
+  trailingActive?: boolean;
 }
 
 /** Spessore della sottolineatura gialla della tab attiva e della linea base */
@@ -21,7 +23,7 @@ const UNDERLINE = 3;
 const TRACK = 1;
 
 /** Tab con sottolineatura gialla che scivola sotto la voce scelta, sopra una linea base continua */
-export function SegmentedControl<T extends string>({ options, value, onChange, stretch, trailing }: Props<T>) {
+export function SegmentedControl<T extends string>({ options, value, onChange, stretch, trailing, trailingActive }: Props<T>) {
   const { c } = useTheme();
   const [layouts, setLayouts] = useState<Record<string, { x: number; w: number }>>({});
   const x = useState(() => new Animated.Value(0))[0];
@@ -89,7 +91,14 @@ export function SegmentedControl<T extends string>({ options, value, onChange, s
           {tabs}
         </ScrollView>
       )}
-      {trailing ? <View style={{ justifyContent: 'center', paddingBottom: space.xs }}>{trailing}</View> : null}
+      {trailing ? (
+        <View style={{ justifyContent: 'center', paddingVertical: 6, paddingHorizontal: space.xs }}>
+          {trailing}
+          {trailingActive ? (
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: UNDERLINE, borderRadius: UNDERLINE / 2, backgroundColor: palette.gold }} />
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
