@@ -59,7 +59,7 @@ export default function Risultati() {
         trailing={(
           // solo l'icona, senza cerchio né sfondo: la classifica scelta si segna con la sottolineatura gialla, come le tab
           <IconButton label="Classifica" size={40} onPress={() => setFilter('standings')} style={{ backgroundColor: 'transparent', borderWidth: 0 }}>
-            <PodiumIcon size={24} color={mode === 'dark' ? palette.gold : c.text} />
+            <PodiumIcon size={28} color={mode === 'dark' ? palette.gold : c.text} />
           </IconButton>
         )} />
       {filter === 'standings' ? (
