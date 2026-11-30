@@ -141,8 +141,8 @@ function LoginScreen() {
 
   const tab = (m: Mode, label: string) => (
     <Pressable onPress={() => { setMode(m); setErrors({}); }} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}
-      style={{ flex: 1, height: short ? 40 : 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: mode === m ? palette.gold : 'transparent' }}>
-      <Txt w={800} size={16} display color={mode === m ? palette.onGold : '#fff'}>{label}</Txt>
+      style={{ flex: 1, height: short ? 40 : 46, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: mode === m ? palette.gold : 'transparent', marginBottom: -1 }}>
+      <Txt w={800} size={16} display color={mode === m ? '#fff' : 'rgba(255,255,255,0.62)'}>{label}</Txt>
     </Pressable>
   );
 
@@ -171,7 +171,7 @@ function LoginScreen() {
           <View style={{ alignItems: 'center', paddingHorizontal: gutter }}>
             <Animated.View style={{ width: '100%', maxWidth: 430, transform: [{ translateX: shake }] }}>
               <View style={{ backgroundColor: blue[800], borderRadius: radius.xl, padding: wide ? space.lg : space.md, borderWidth: 2, borderColor: palette.gold, gap: short ? space.sm : space.md, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
-                <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: space.xs, padding: space.xs, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.08)' }}>
+                <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.22)' }}>
                   {tab('login', 'Accedi')}
                   {tab('register', 'Registrati')}
                 </View>

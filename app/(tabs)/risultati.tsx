@@ -53,15 +53,14 @@ export default function Risultati() {
   return (
     <Screen onRefresh={refresh} refreshing={loading}>
       <SectionHeader big title="Risultati" subtitle="Calendario e classifica Serie A3 femminile, girone B." />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <View style={{ flexShrink: 1 }}>
-          {/* con la classifica aperta nessuna pillola è evidenziata */}
-          <SegmentedControl options={OPTIONS} value={filter === 'standings' ? null : filter} onChange={setFilter} />
-        </View>
-        <IconButton label="Classifica" size={44} active={filter === 'standings'} onPress={() => setFilter('standings')}>
-          <PodiumIcon size={22} color={filter === 'standings' ? palette.onGold : c.accent} />
-        </IconButton>
-      </View>
+      {/* con la classifica aperta nessuna tab è sottolineata; il podio resta fisso a destra, fuori dallo scorrimento */}
+      <SegmentedControl options={OPTIONS} value={filter === 'standings' ? null : filter} onChange={setFilter}
+        trailing={(
+          <IconButton label="Classifica" size={40} active={filter === 'standings'} onPress={() => setFilter('standings')}
+            style={filter === 'standings' ? undefined : { backgroundColor: c.fill2, borderWidth: 0 }}>
+            <PodiumIcon size={21} color={filter === 'standings' ? palette.onGold : c.accent} />
+          </IconButton>
+        )} />
       {filter === 'standings' ? (
         <Card style={{ gap: space.sm }}>
           <SectionHeader title="Classifica" subtitle="Serie A3, girone B" />
