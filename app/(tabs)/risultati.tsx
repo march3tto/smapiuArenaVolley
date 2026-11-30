@@ -57,8 +57,8 @@ export default function Risultati() {
       <SegmentedControl options={OPTIONS} value={filter === 'standings' ? null : filter} onChange={setFilter}
         trailingActive={filter === 'standings'}
         trailing={(
-          // la classifica scelta si segna con la sottolineatura gialla, come le tab: il pulsante non cambia colore
-          <IconButton label="Classifica" size={40} onPress={() => setFilter('standings')} style={{ backgroundColor: c.fill2, borderWidth: 0 }}>
+          // solo l'icona, senza cerchio né sfondo: la classifica scelta si segna con la sottolineatura gialla, come le tab
+          <IconButton label="Classifica" size={40} onPress={() => setFilter('standings')} style={{ backgroundColor: 'transparent', borderWidth: 0 }}>
             <PodiumIcon size={21} color={mode === 'dark' ? palette.gold : palette.blue} />
           </IconButton>
         )} />
