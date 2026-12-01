@@ -2,8 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { LayoutAnimation, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ChevronDown, ChevronRight, Clapperboard, Newspaper, type LucideIcon } from 'lucide-react-native';
-import { AdminStatsPanel } from '@/components/AdminStatsPanel';
+import { ChevronDown, ChevronRight } from 'lucide-react-native';
 import { Card } from '@/components/Card';
 import { InfoBody, SponsorPopup } from '@/components/InfoContent';
 import { Pressy } from '@/components/Pressy';
@@ -60,27 +59,16 @@ export default function Altro() {
         <Group title="Sostenitori e media">
           <View style={{ flexDirection: 'row', gap: space.md }}>
             {MEDIA.map((k) => {
-              const { Icon, title, subtitle } = INFO[k];
+              const { title } = INFO[k];
               const on = mediaOpen === k;
               return (
                 <Pressy key={k} onPress={() => toggle(k)} scaleTo={0.97} accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={title} style={{ flex: 1 }}>
                   <Card style={{ gap: space.xs, overflow: 'hidden', borderColor: on ? palette.gold : c.line, borderWidth: on ? 1.5 : 1 }}>
-                    {k === 'sponsor' && logos.length ? (
-                      <>
-                        <SponsorLogos list={logos} />
-                        {/* stesso spazio dell'icona delle altre card: il pannello non cambia altezza */}
-                        <View style={{ height: 46, marginBottom: space.sm }} />
-                      </>
-                    ) : (
-                      <View style={{ width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.navy, marginBottom: space.sm }}>
-                        <Icon size={22} color={palette.gold} />
-                      </View>
-                    )}
+                    {k === 'sponsor' && logos.length ? <SponsorLogos list={logos} /> : null}
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                       <Txt w={700} size={16} style={{ flex: 1 }}>{title}</Txt>
                       <ChevronDown size={17} color={on ? c.accent : c.muted} style={{ transform: [{ rotate: on ? '180deg' : '0deg' }] }} />
                     </View>
-                    <Txt size={13} color="muted">{subtitle}</Txt>
                   </Card>
                 </Pressy>
               );
@@ -97,10 +85,16 @@ export default function Altro() {
         {staff ? (
           <Group title="Tools amministratore">
             <View style={{ flexDirection: 'row', gap: space.md }}>
-              <AdminCard Icon={Newspaper} title="Nuova news" subtitle="Da screenshot o a mano" onPress={() => router.push('/gestione/news')} />
-              <AdminCard Icon={Clapperboard} title="Podcast e video" subtitle="Link YouTube o esterno" onPress={() => router.push('/gestione/media')} />
+              <AdminCard title="Nuova news" onPress={() => router.push('/gestione/news')} />
+              <AdminCard title="Podcast e video" onPress={() => router.push('/gestione/media')} />
             </View>
-            {admin ? <AdminStatsPanel /> : null}
+            {/* statistiche solo admin: stessa card, a metà larghezza come le altre */}
+            {admin ? (
+              <View style={{ flexDirection: 'row', gap: space.md }}>
+                <AdminCard title="Utilizzo dell'app" onPress={() => router.push('/gestione/utilizzo')} />
+                <View style={{ flex: 1 }} />
+              </View>
+            ) : null}
           </Group>
         ) : null}
 
@@ -157,7 +151,7 @@ export default function Altro() {
     const rows = Array.from({ length: LOGO_ROWS }, (_, r) => list.slice(r * LOGO_COLS, (r + 1) * LOGO_COLS));
     return (
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-        // mosaico attenuato: titolo e sottotitolo restano leggibili sopra i loghi
+        // mosaico attenuato: il titolo resta leggibile sopra i loghi
         style={{ position: 'absolute', top: 6, left: 6, right: 6, gap: LOGO_GAP, opacity: 0.3 }}>
         {rows.map((row, r) => (
           <View key={r} style={{ height: LOGO_H, flexDirection: 'row', gap: LOGO_GAP }}>
@@ -174,18 +168,17 @@ export default function Altro() {
 
   /** Pannello dell'Arena Volley Card: richiama la tessera (fondo scuro e oro) con la foto a destra; apre la pagina dedicata */
   function CardPanel() {
-    const { title, subtitle, image } = INFO.card;
+    const { title, image } = INFO.card;
     return (
-      <Pressy onPress={() => router.push('/info/card')} scaleTo={0.98} accessibilityRole="link" accessibilityLabel={`${title}, ${subtitle}`}
+      <Pressy onPress={() => router.push('/info/card')} scaleTo={0.98} accessibilityRole="link" accessibilityLabel={title}
         style={{ borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
         <View style={{ backgroundColor: blue[850], flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md }}>
           <View style={{ flex: 1, gap: space.sm }}>
             <View style={{ alignSelf: 'flex-start', backgroundColor: palette.gold, borderRadius: 6, paddingHorizontal: space.sm, paddingVertical: space.xs }}>
               <Txt w={800} size={10.5} color={palette.onGold} style={{ letterSpacing: 1.2, textTransform: 'uppercase' }}>Partner conventions</Txt>
             </View>
-            <Txt display w={900} size={22} color={palette.white}>{title}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-              <Txt size={13} color="rgba(255,255,255,0.72)" style={{ flex: 1 }}>{subtitle}</Txt>
+              <Txt display w={900} size={22} color={palette.white} style={{ flex: 1 }}>{title}</Txt>
               <ChevronRight size={18} color={palette.gold} />
             </View>
           </View>
@@ -196,18 +189,14 @@ export default function Altro() {
   }
 
   /** Card della gestione contenuti: stesso stile di quelle di "Sostenitori e media", apre la schermata dedicata */
-  function AdminCard({ Icon, title, subtitle, onPress }: { Icon: LucideIcon; title: string; subtitle: string; onPress: () => void }) {
+  function AdminCard({ title, onPress }: { title: string; onPress: () => void }) {
     return (
-      <Pressy onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${title}, ${subtitle}`} style={{ flex: 1 }}>
+      <Pressy onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={title} style={{ flex: 1 }}>
         <Card style={{ gap: space.xs }}>
-          <View style={{ width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.navy, marginBottom: space.sm }}>
-            <Icon size={22} color={palette.gold} />
-          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
             <Txt w={700} size={16} style={{ flex: 1 }}>{title}</Txt>
             <ChevronRight size={17} color={c.muted} />
           </View>
-          <Txt size={13} color="muted">{subtitle}</Txt>
         </Card>
       </Pressy>
     );

@@ -65,8 +65,8 @@ export function LiveCard() {
             </View>
             <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{season}</Txt>
           </View>
-          {/* lo stesso contenuto dei Risultati in una card semplice (senza biglietto), con l'MVP votata; il tocco apre la diretta (statistiche e voto) */}
-          <MatchRow match={{ ...m, mvp }} ticket={false} onPress={() => router.push('/live')} />
+          {/* lo stesso contenuto dei Risultati in una card semplice (senza biglietto), con l'MVP votata; non si tocca */}
+          <MatchRow match={{ ...m, mvp }} ticket={false} />
         </View>
       </>
     );

@@ -110,6 +110,7 @@ function RootStack() {
         {/* solo staff/admin: Altro > Tools amministratore */}
         <Stack.Screen name="gestione/news" options={{ presentation: 'modal' }} />
         <Stack.Screen name="gestione/media" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="gestione/utilizzo" options={{ presentation: 'modal' }} />
         {/* ritorno dal login Facebook su Android: il codice lo gestisce già openAuthSessionAsync */}
         <Stack.Screen name="auth/callback" options={{ animation: 'none' }} />
         {/* link dell'email "reimposta password": arenavolley://reset-password?code=… */}
