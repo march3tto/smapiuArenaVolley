@@ -55,7 +55,7 @@ async function scegliImmagine(): Promise<string | null> {
   return res.canceled ? null : res.assets[0]?.uri ?? null;
 }
 
-/** Altro > Gestione contenuti > News (solo staff/admin): da screenshot con l'AI o scritta a mano, poi revisione e pubblicazione */
+/** Altro > Tools amministratore > News (solo staff/admin): da screenshot con l'AI o scritta a mano, poi revisione e pubblicazione */
 export default function GestioneNews() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();

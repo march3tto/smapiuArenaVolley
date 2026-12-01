@@ -3,6 +3,7 @@ import { LayoutAnimation, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronRight, Clapperboard, Newspaper, type LucideIcon } from 'lucide-react-native';
+import { AdminStatsPanel } from '@/components/AdminStatsPanel';
 import { Card } from '@/components/Card';
 import { InfoBody, SponsorPopup } from '@/components/InfoContent';
 import { Pressy } from '@/components/Pressy';
@@ -43,9 +44,11 @@ export default function Altro() {
   const mediaOpen = openKey && MEDIA.includes(openKey) ? openKey : null;
   // sponsor con il logo, nell'ordine dell'elenco (title e main sponsor per primi); se sono pochi si ripetono
   const { sponsors } = useData();
-  // gestione di news e media: solo staff e admin (le policy RLS lo richiedono comunque)
+  // tools amministratore: news e media per staff e admin, statistiche di utilizzo solo admin (le policy RLS e la
+  // funzione statistiche_admin lo richiedono comunque)
   const { user } = useApp();
   const staff = hasSupabase && (user?.role === 'admin' || user?.role === 'staff');
+  const admin = hasSupabase && user?.role === 'admin';
   const withLogo = sponsors.filter((s) => s.logo !== '');
   const logos = withLogo.length ? Array.from({ length: LOGO_ROWS * LOGO_COLS }, (_, i) => withLogo[i % withLogo.length]) : [];
 
@@ -92,11 +95,12 @@ export default function Altro() {
         </Group>
 
         {staff ? (
-          <Group title="Gestione contenuti">
+          <Group title="Tools amministratore">
             <View style={{ flexDirection: 'row', gap: space.md }}>
               <AdminCard Icon={Newspaper} title="Nuova news" subtitle="Da screenshot o a mano" onPress={() => router.push('/gestione/news')} />
               <AdminCard Icon={Clapperboard} title="Podcast e video" subtitle="Link YouTube o esterno" onPress={() => router.push('/gestione/media')} />
             </View>
+            {admin ? <AdminStatsPanel /> : null}
           </Group>
         ) : null}
 

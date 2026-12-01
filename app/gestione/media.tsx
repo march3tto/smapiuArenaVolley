@@ -55,7 +55,7 @@ function thumb(m: MediaDraft, local: ImmaginePronta | null): string | null {
   return s?.kind === 'youtube' ? youtubeThumb(s.id) : null;
 }
 
-/** Altro > Gestione contenuti > Podcast e video (solo staff/admin) */
+/** Altro > Tools amministratore > Podcast e video (solo staff/admin) */
 export default function GestioneMedia() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();

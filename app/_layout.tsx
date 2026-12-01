@@ -107,7 +107,7 @@ function RootStack() {
         <Stack.Screen name="elimina-account" options={{ presentation: 'modal' }} />
         {/* solo staff/admin: stato e log dell'agente livescore */}
         <Stack.Screen name="agente" options={{ presentation: 'modal' }} />
-        {/* solo staff/admin: Altro > Gestione contenuti */}
+        {/* solo staff/admin: Altro > Tools amministratore */}
         <Stack.Screen name="gestione/news" options={{ presentation: 'modal' }} />
         <Stack.Screen name="gestione/media" options={{ presentation: 'modal' }} />
         {/* ritorno dal login Facebook su Android: il codice lo gestisce già openAuthSessionAsync */}

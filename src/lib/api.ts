@@ -1489,3 +1489,75 @@ export async function azzeraTabellinoDemo(matchId: string): Promise<void> {
   const tb = await supabase.from(T.tabellini).delete().eq('partita_id', matchId);
   if (tb.error) throw new Error(tb.error.message);
 }
+
+// ---------- statistiche per Altro > Tools amministratore (migrazione 20261201000200_assistente_compatto) ----------
+
+/** Token Groq dell'assistente in un periodo */
+export interface TokenPeriod {
+  /** domande arrivate a Groq (una riga di uso_token_assistente ciascuna) */
+  answers: number;
+  /** chiamate a Groq: più di una per domanda quando l'assistente usa uno strumento */
+  calls: number;
+  input: number;
+  output: number;
+  total: number;
+}
+
+export interface AdminStats {
+  updatedAt: Date;
+  users: { total: number; last7: number; last30: number; byProvider: Record<string, number>; byRole: Record<string, number> };
+  assistant: { consents: number; today: number; last7: number; last30: number; total: number; activeUsers30: number };
+  tokens: {
+    today: TokenPeriod;
+    last7: TokenPeriod;
+    last30: TokenPeriod & { avgPerAnswer: number; maxPerAnswer: number };
+    outcomes30: Record<string, number>;
+    models30: { model: string; answers: number; tokens: number }[];
+  };
+}
+
+const counts = (v: unknown): Record<string, number> =>
+  Object.fromEntries(Object.entries((v as Row | null) ?? {}).map(([k, n]) => [k, num(n) ?? 0]));
+
+const tokenPeriod = (v: unknown): TokenPeriod => {
+  const r = (v as Row | null) ?? {};
+  return { answers: num(r.risposte) ?? 0, calls: num(r.chiamate) ?? 0, input: num(r.ingresso) ?? 0, output: num(r.uscita) ?? 0, total: num(r.totali) ?? 0 };
+};
+
+/** Utenti registrati, domande all'assistente e token Groq: solo admin (la funzione rifiuta gli altri) */
+export async function fetchAdminStats(): Promise<AdminStats> {
+  if (!supabase) throw new Error('Supabase non configurato');
+  const { data, error } = await supabase.rpc('statistiche_admin');
+  if (error) throw error;
+  const d = (data as Row | null) ?? {};
+  const u = (d.utenti as Row | null) ?? {};
+  const a = (d.assistente as Row | null) ?? {};
+  const t = (d.token as Row | null) ?? {};
+  const t30 = (t.trenta_giorni as Row | null) ?? {};
+  return {
+    updatedAt: new Date(str(d.aggiornato_il) || Date.now()),
+    users: {
+      total: num(u.totale) ?? 0,
+      last7: num(u.ultimi_7_giorni) ?? 0,
+      last30: num(u.ultimi_30_giorni) ?? 0,
+      byProvider: counts(u.per_accesso),
+      byRole: counts(u.per_ruolo),
+    },
+    assistant: {
+      consents: num(a.consensi_attivi) ?? 0,
+      today: num(a.domande_oggi) ?? 0,
+      last7: num(a.domande_7_giorni) ?? 0,
+      last30: num(a.domande_30_giorni) ?? 0,
+      total: num(a.domande_totali) ?? 0,
+      activeUsers30: num(a.utenti_attivi_30_giorni) ?? 0,
+    },
+    tokens: {
+      today: tokenPeriod(t.oggi),
+      last7: tokenPeriod(t.sette_giorni),
+      last30: { ...tokenPeriod(t30), avgPerAnswer: num(t30.media_per_risposta) ?? 0, maxPerAnswer: num(t30.massimo_per_risposta) ?? 0 },
+      outcomes30: counts(t.esiti_30_giorni),
+      models30: (Array.isArray(t.modelli_30_giorni) ? (t.modelli_30_giorni as Row[]) : [])
+        .map((m) => ({ model: str(m.modello), answers: num(m.risposte) ?? 0, tokens: num(m.token) ?? 0 })),
+    },
+  };
+}
