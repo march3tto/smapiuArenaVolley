@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Bus, House } from 'lucide-react-native';
+import { FireworksIcon } from './FireworksIcon';
 import { HiddenScore } from './HiddenScore';
 import { LiveDot } from './LiveDot';
 import { Pressy } from './Pressy';
@@ -11,7 +12,7 @@ import { longDate, timeOf } from '@/lib/format';
 import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Match, MatchMvp } from '@/types';
-import { radius, space } from '@/theme/colors';
+import { palette, space } from '@/theme/colors';
 
 interface Props {
   match: Match;
@@ -109,7 +110,7 @@ export function MatchRow({ match: m, liveSets, onPress, ticket = true }: Props) 
               })}
             </View>
           ) : null}
-          {played && m.mvp ? <MvpLine mvp={m.mvp} /> : null}
+          {played && m.mvp ? <MvpLine mvp={m.mvp} homeName={homeName} awayName={awayName} homeIsUs={homeIsUs} /> : null}
         </View>
       </View>
 
@@ -124,17 +125,21 @@ export function MatchRow({ match: m, liveSets, onPress, ticket = true }: Props) 
   );
 }
 
-/** MVP votata in app: nome (o nomi, se condivisa) con il numero di maglia e voti sul totale */
-function MvpLine({ mvp }: { mvp: MatchMvp }) {
+/** MVP votata in app: fuochi d'artificio, nome (o nomi, se condivisa) con il numero di maglia, squadra e voti sul totale */
+function MvpLine({ mvp, homeName, awayName, homeIsUs }: { mvp: MatchMvp; homeName: string; awayName: string; homeIsUs: boolean }) {
+  const team = (side: 'us' | 'opp') => ((side === 'us') === homeIsUs ? homeName : awayName);
   const names = mvp.players.map((p) => `${p.name}${p.number != null ? ` #${p.number}` : ''}`).join(' · ');
+  // squadre delle vincitrici, una volta sola (l'MVP condivisa può essere di entrambe)
+  const teams = [...new Set(mvp.players.map((p) => team(p.side)))].join(' · ');
   const votes = `${mvp.votes}/${mvp.total} ${mvp.total === 1 ? 'voto' : 'voti'}${mvp.players.length > 1 ? ' ciascuna' : ''}`;
   return (
-    <View accessible accessibilityLabel={`${mvp.players.length > 1 ? 'MVP condivisa' : 'MVP'}: ${mvp.players.map((p) => p.name).join(', ')}, ${votes}`}
-      style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs + 2, paddingHorizontal: space.sm,
-        borderRadius: radius.sm, backgroundColor: 'rgba(255,213,3,0.10)', borderWidth: 1, borderColor: 'rgba(255,213,3,0.35)' }}>
+    <View accessible accessibilityLabel={`${mvp.players.length > 1 ? 'MVP condivisa' : 'MVP'}: ${mvp.players.map((p) => `${p.name}, ${team(p.side)}`).join('; ')}, ${votes}`}
+      style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <FireworksIcon size={20} color={palette.gold} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Txt w={800} size={10.5} color="muted" style={{ letterSpacing: 0.6 }}>{mvp.players.length > 1 ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
         <Txt w={800} size={13} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{names}</Txt>
+        <Txt size={11.5} color="muted" numberOfLines={1}>{teams}</Txt>
       </View>
       <Txt w={700} size={12} tnum>{votes}</Txt>
     </View>

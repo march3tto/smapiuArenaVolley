@@ -67,10 +67,7 @@ export function LiveCard() {
           </View>
           {/* lo stesso contenuto dei Risultati in una card semplice (senza biglietto), con l'MVP votata; il tocco apre la diretta (statistiche e voto) */}
           <MatchRow match={{ ...m, mvp }} ticket={false} onPress={() => router.push('/live')} />
-          {/* il voto resta aperto anche a partita finita, solo in casa */}
-          {home ? <Button label="Vota la tua MVP" size="sm" onPress={() => setMvpOpen(true)} /> : null}
         </View>
-        {mvpSheet}
       </>
     );
   }
