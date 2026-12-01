@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Bus, House, Trophy } from 'lucide-react-native';
+import { Bus, House } from 'lucide-react-native';
 import { HiddenScore } from './HiddenScore';
 import { LiveDot } from './LiveDot';
 import { Pressy } from './Pressy';
@@ -11,7 +11,7 @@ import { longDate, timeOf } from '@/lib/format';
 import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Match, MatchMvp } from '@/types';
-import { palette, radius, space } from '@/theme/colors';
+import { radius, space } from '@/theme/colors';
 
 interface Props {
   match: Match;
@@ -19,10 +19,12 @@ interface Props {
   liveSets?: { our: number; opp: number };
   /** Tocco sulla card: diretta se è live, altrimenti tutte le gare della giornata */
   onPress?: () => void;
+  /** false: card semplice, senza matrice, perforazione e tacche del biglietto (es. partita conclusa in home) */
+  ticket?: boolean;
 }
 
 /** Riga partita: giornata e andata/ritorno in verticale a sinistra (se presente), data e ora centrate, stemmi, risultato, parziali e MVP votata */
-export function MatchRow({ match: m, liveSets, onPress }: Props) {
+export function MatchRow({ match: m, liveSets, onPress, ticket = true }: Props) {
   const { c } = useTheme();
   const homeIsUs = m.homeAway === 'casa';
   const homeName = homeIsUs ? US : m.opponent;
@@ -47,9 +49,9 @@ export function MatchRow({ match: m, liveSets, onPress }: Props) {
 
   return (
     <Pressy onPress={onPress} disabled={!onPress} scaleTo={0.98} style={{ flexDirection: 'row', borderRadius: 22, overflow: 'hidden', backgroundColor: c.card, borderWidth: 1, borderColor: border }}>
-      <SeasonLabel label={label} col={stubColor} />
+      {ticket ? <SeasonLabel label={label} col={stubColor} /> : null}
 
-      <Perforation color={border} />
+      {ticket ? <Perforation color={border} /> : null}
 
       <View style={{ flex: 1, padding: space.md, gap: space.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm }}>
@@ -112,13 +114,17 @@ export function MatchRow({ match: m, liveSets, onPress }: Props) {
       </View>
 
       {/* tacche del biglietto ai due capi della perforazione */}
-      <Notch left={STUB_WIDTH} top border={border} />
-      <Notch left={STUB_WIDTH} border={border} />
+      {ticket ? (
+        <>
+          <Notch left={STUB_WIDTH} top border={border} />
+          <Notch left={STUB_WIDTH} border={border} />
+        </>
+      ) : null}
     </Pressy>
   );
 }
 
-/** MVP votata in app: coppa, nome (o nomi, se condivisa) con il numero di maglia e voti sul totale */
+/** MVP votata in app: nome (o nomi, se condivisa) con il numero di maglia e voti sul totale */
 function MvpLine({ mvp }: { mvp: MatchMvp }) {
   const names = mvp.players.map((p) => `${p.name}${p.number != null ? ` #${p.number}` : ''}`).join(' · ');
   const votes = `${mvp.votes}/${mvp.total} ${mvp.total === 1 ? 'voto' : 'voti'}${mvp.players.length > 1 ? ' ciascuna' : ''}`;
@@ -126,7 +132,6 @@ function MvpLine({ mvp }: { mvp: MatchMvp }) {
     <View accessible accessibilityLabel={`${mvp.players.length > 1 ? 'MVP condivisa' : 'MVP'}: ${mvp.players.map((p) => p.name).join(', ')}, ${votes}`}
       style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs + 2, paddingHorizontal: space.sm,
         borderRadius: radius.sm, backgroundColor: 'rgba(255,213,3,0.10)', borderWidth: 1, borderColor: 'rgba(255,213,3,0.35)' }}>
-      <Trophy size={16} color={palette.gold} fill={palette.gold} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Txt w={800} size={10.5} color="muted" style={{ letterSpacing: 0.6 }}>{mvp.players.length > 1 ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
         <Txt w={800} size={13} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{names}</Txt>

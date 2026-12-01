@@ -65,8 +65,8 @@ export function LiveCard() {
             </View>
             <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{season}</Txt>
           </View>
-          {/* lo stesso biglietto dei Risultati, con l'MVP votata; il tocco apre la diretta (statistiche e voto) */}
-          <MatchRow match={{ ...m, mvp }} onPress={() => router.push('/live')} />
+          {/* lo stesso contenuto dei Risultati in una card semplice (senza biglietto), con l'MVP votata; il tocco apre la diretta (statistiche e voto) */}
+          <MatchRow match={{ ...m, mvp }} ticket={false} onPress={() => router.push('/live')} />
           {/* il voto resta aperto anche a partita finita, solo in casa */}
           {home ? <Button label="Vota la tua MVP" size="sm" onPress={() => setMvpOpen(true)} /> : null}
         </View>
