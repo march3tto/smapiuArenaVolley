@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Bus, House } from 'lucide-react-native';
+import { Bus, House, Trophy } from 'lucide-react-native';
 import { HiddenScore } from './HiddenScore';
 import { LiveDot } from './LiveDot';
 import { Pressy } from './Pressy';
@@ -10,8 +10,8 @@ import { US } from '@/constants';
 import { longDate, timeOf } from '@/lib/format';
 import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
-import type { Match } from '@/types';
-import { space } from '@/theme/colors';
+import type { Match, MatchMvp } from '@/types';
+import { palette, radius, space } from '@/theme/colors';
 
 interface Props {
   match: Match;
@@ -21,7 +21,7 @@ interface Props {
   onPress?: () => void;
 }
 
-/** Riga partita: giornata e andata/ritorno in verticale a sinistra (se presente), data e ora centrate, stemmi, risultato e parziali */
+/** Riga partita: giornata e andata/ritorno in verticale a sinistra (se presente), data e ora centrate, stemmi, risultato, parziali e MVP votata */
 export function MatchRow({ match: m, liveSets, onPress }: Props) {
   const { c } = useTheme();
   const homeIsUs = m.homeAway === 'casa';
@@ -107,6 +107,7 @@ export function MatchRow({ match: m, liveSets, onPress }: Props) {
               })}
             </View>
           ) : null}
+          {played && m.mvp ? <MvpLine mvp={m.mvp} /> : null}
         </View>
       </View>
 
@@ -114,6 +115,24 @@ export function MatchRow({ match: m, liveSets, onPress }: Props) {
       <Notch left={STUB_WIDTH} top border={border} />
       <Notch left={STUB_WIDTH} border={border} />
     </Pressy>
+  );
+}
+
+/** MVP votata in app: coppa, nome (o nomi, se condivisa) con il numero di maglia e voti sul totale */
+function MvpLine({ mvp }: { mvp: MatchMvp }) {
+  const names = mvp.players.map((p) => `${p.name}${p.number != null ? ` #${p.number}` : ''}`).join(' · ');
+  const votes = `${mvp.votes}/${mvp.total} ${mvp.total === 1 ? 'voto' : 'voti'}${mvp.players.length > 1 ? ' ciascuna' : ''}`;
+  return (
+    <View accessible accessibilityLabel={`${mvp.players.length > 1 ? 'MVP condivisa' : 'MVP'}: ${mvp.players.map((p) => p.name).join(', ')}, ${votes}`}
+      style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs + 2, paddingHorizontal: space.sm,
+        borderRadius: radius.sm, backgroundColor: 'rgba(255,213,3,0.10)', borderWidth: 1, borderColor: 'rgba(255,213,3,0.35)' }}>
+      <Trophy size={16} color={palette.gold} fill={palette.gold} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Txt w={800} size={10.5} color="muted" style={{ letterSpacing: 0.6 }}>{mvp.players.length > 1 ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
+        <Txt w={800} size={13} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{names}</Txt>
+      </View>
+      <Txt w={700} size={12} tnum>{votes}</Txt>
+    </View>
   );
 }
 

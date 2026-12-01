@@ -19,8 +19,14 @@ import { usePlayer, useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import { LiveLogos } from './LiveLogos';
+import { MatchRow } from './MatchRow';
+import { CircleCheck } from 'lucide-react-native';
+import { useMatchMvp } from '@/hooks/useMatchMvp';
 
-/** Card "In diretta" della home: compare solo se esiste una partita live */
+/**
+ * Card "In diretta" della home: compare solo se esiste una partita live. Finita la partita resta per un'ora
+ * (DataProvider) come "Partita conclusa": il biglietto dei Risultati con parziali e MVP votata, aggiornata in tempo reale.
+ */
 export function LiveCard() {
   const { c } = useTheme();
   const router = useRouter();
@@ -34,6 +40,8 @@ export function LiveCard() {
   // Larghezza della colonna del punteggio: la riga "set vinti" la replica, così i numeri cadono sotto le squadre
   const [centerW, setCenterW] = useState(0);
   const m = live.match;
+  const concluded = m?.status === 'finished';
+  const mvp = useMatchMvp(m, concluded);
   if (!m) return null;
   const home = m.homeAway === 'casa';
   const us = m.usName ?? US;
@@ -44,6 +52,28 @@ export function LiveCard() {
     .map(({ t, side }) => ({ side, name: t.name, logo: t.logo, players: side === 'us' ? lineup.us : lineup.opp }));
 
   const season = m.season || m.competition?.name || 'Campionato';
+  const mvpSheet = <MvpSheet open={mvpOpen} onClose={() => setMvpOpen(false)} match={m} awayMatch={!home} events={live.events} set={live.set} finished={concluded || live.finished} teams={mvpTeams} />;
+
+  if (concluded) {
+    return (
+      <>
+        <View style={{ gap: space.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: 8, backgroundColor: c.fill }}>
+              <CircleCheck size={13} color={c.ok} strokeWidth={2.5} />
+              <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>PARTITA CONCLUSA</Txt>
+            </View>
+            <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{season}</Txt>
+          </View>
+          {/* lo stesso biglietto dei Risultati, con l'MVP votata; il tocco apre la diretta (statistiche e voto) */}
+          <MatchRow match={{ ...m, mvp }} onPress={() => router.push('/live')} />
+          {/* il voto resta aperto anche a partita finita, solo in casa */}
+          {home ? <Button label="Vota la tua MVP" size="sm" onPress={() => setMvpOpen(true)} /> : null}
+        </View>
+        {mvpSheet}
+      </>
+    );
+  }
   // la cronaca è dalla più recente
   const last = live.events[0];
 
@@ -111,7 +141,7 @@ export function LiveCard() {
         {SHOW_CRONACA && last ? <LiveTicker text={`${last.set}° set${hidden ? '' : ` ${home ? `${last.our}–${last.opp}` : `${last.opp}–${last.our}`}`} · ${last.text}`} /> : null}
       </View>
     </Pressy>
-    <MvpSheet open={mvpOpen} onClose={() => setMvpOpen(false)} match={m} awayMatch={!home} events={live.events} set={live.set} finished={live.finished} teams={mvpTeams} />
+    {mvpSheet}
     </>
   );
 }

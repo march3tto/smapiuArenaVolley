@@ -7,7 +7,7 @@ import * as mock from '@/data/mock';
 import { VENUES } from '@/data/altro';
 import { COMPETITION_LOGOS, COMPETITION_LOGOS_LIGHT, OPPONENT_LOGOS, SPONSOR_LOGOS, STAFF_PHOTOS } from '@/data/assets';
 import type {
-  Ad, Competition, Convenzione, ImgSrc, LeagueGame, LineupPlayer, LiveEvent, Match, MatchStatus, MediaItem, NewsItem, NewsSource, Player, PlayerRole, PointAction, PointDetail, PointPhase, RegionalRoster, SetScore, Sponsor, SponsorTier, StaffMember, Standing, Venue, YouthTeam,
+  Ad, Competition, Convenzione, ImgSrc, LeagueGame, LineupPlayer, LiveEvent, Match, MatchMvp, MatchStatus, MediaItem, NewsItem, NewsSource, Player, PlayerRole, PointAction, PointDetail, PointPhase, RegionalRoster, SetScore, Sponsor, SponsorTier, StaffMember, Standing, Venue, YouthTeam,
 } from '@/types';
 
 /** Tabelle dello schema Supabase (in italiano) */
@@ -148,6 +148,7 @@ function mapMatch(r: Row, competitions: Map<string, Competition> = new Map(), se
     oppSets: num(r.set_vinti_avversario),
     sets: mapSets(r),
     youtubeLiveId: (r.id_video_youtube_live as string | null) || null,
+    finishedAt: (r.conclusa_il as string | null) ?? null,
   };
 }
 
@@ -372,8 +373,15 @@ export async function loadAll(): Promise<AppData> {
   const p = must(partite, 'partite') as Row[];
   // tabella facoltativa (migrazione 20261006_campionati): se manca si usa SERIE_A3 per le partite con girone
   const competitions = new Map(((campionati.data ?? []) as Row[]).map((r) => [str(r.id), mapCompetition(r)]));
+  const matches = p.filter((r) => r.livello_squadra === 'prima_squadra').map((r) => mapMatch(r, competitions, seasons));
+  // MVP votata delle partite in casa concluse: se la lettura non riesce i risultati si mostrano lo stesso, senza MVP
+  const mvp = await fetchMatchMvps(matches.filter((m) => m.status === 'finished' && m.homeAway === 'casa').map((m) => m.id))
+    .catch((e) => {
+      console.warn('MVP delle partite non lette', e);
+      return new Map<string, MatchMvp>();
+    });
   return {
-    matches: p.filter((r) => r.livello_squadra === 'prima_squadra').map((r) => mapMatch(r, competitions, seasons)),
+    matches: matches.map((m) => (mvp.has(m.id) ? { ...m, mvp: mvp.get(m.id) } : m)),
     standings: (must(classifiche, 'classifiche') as Row[]).map(mapStanding),
     players: (must(giocatrici, 'giocatrici') as Row[]).map(mapPlayer),
     news: (must(notizie, 'notizie') as Row[]).map(mapNews),
@@ -1029,6 +1037,24 @@ export function subscribeMvpVotes(matchId: string, onCount: (playerId: string, v
       const row = payload.new as Row | undefined;
       if (row && row.giocatrice_id) onCount(str(row.giocatrice_id), num(row.voti) ?? 0);
     }));
+}
+
+/**
+ * MVP votata delle partite indicate (migrazione 20261201000300_mvp_partita_conclusa): solo partite in casa concluse
+ * con almeno un voto; a pari voti decidono punti e attacchi, come nel pannello del voto
+ */
+export async function fetchMatchMvps(matchIds: string[]): Promise<Map<string, MatchMvp>> {
+  const out = new Map<string, MatchMvp>();
+  if (!supabase || !matchIds.length) return out;
+  const { data, error } = await supabase.rpc('mvp_partite', { p_partite: matchIds });
+  if (error) throw error;
+  for (const r of (data as Row[] | null) ?? []) {
+    const id = str(r.partita_id);
+    const m = out.get(id) ?? { players: [], votes: num(r.voti) ?? 0, total: num(r.voti_totali) ?? 0, shared: r.condivisa === true, decidedBy: (r.decisa_da as string | null) ?? null };
+    m.players.push({ id: str(r.giocatrice_id), name: str(r.nome), number: num(r.numero_maglia), side: r.squadra === 'avversaria' ? 'opp' : 'us' });
+    out.set(id, m);
+  }
+  return out;
 }
 
 /** Un voto per utente e partita: votare di nuovo cambia la giocatrice scelta */

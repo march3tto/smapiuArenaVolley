@@ -41,10 +41,27 @@ export interface Match {
   oppSets?: number | null;
   sets?: SetScore[];
   youtubeLiveId?: string | null;
+  /** Quando la partita è diventata conclusa (partite.conclusa_il): la home la mostra, chiusa, per un'ora */
+  finishedAt?: string | null;
+  /** MVP votata in app (solo partite in casa concluse con almeno un voto) */
+  mvp?: MatchMvp | null;
   /** Solo dati demo: la partita diventa "live" quando l'anteprima è attiva */
   demoLive?: boolean;
   /** Solo dati demo: squadra che gioca al posto di Smapiù (partita tra due avversarie) */
   usName?: string;
+}
+
+/** MVP votata in app di una partita conclusa (funzione mvp_partite): più giocatrici se condivisa */
+export interface MatchMvp {
+  players: { id: string; name: string; number: number | null; side: 'us' | 'opp' }[];
+  /** Voti di ciascuna vincitrice */
+  votes: number;
+  /** Voti espressi nella partita */
+  total: number;
+  /** Pari merito anche dopo gli spareggi */
+  shared: boolean;
+  /** Spareggio che ha deciso a pari voti ('i punti', 'gli attacchi'), se c'è stato */
+  decidedBy: string | null;
 }
 
 /** Gara del calendario completo del girone (tabella partite, anche con nostra_partita = false) */

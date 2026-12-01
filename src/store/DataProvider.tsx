@@ -10,7 +10,7 @@ interface DataCtx extends AppData {
   error: string | null;
   /** Ricarica tutti i dati; prima riapre i canali Realtime caduti (es. app tornata dal background su iOS) */
   refresh: () => Promise<void>;
-  /** Partita con status 'live' (la home mostra la diretta solo se esiste) */
+  /** Partita con status 'live', oppure conclusa da meno di un'ora (la home mostra la card della diretta solo se esiste) */
   liveMatch: Match | null;
 }
 
@@ -20,6 +20,8 @@ const Ctx = createContext<DataCtx | null>(null);
 const MATCHES_DEBOUNCE_MS = 1500;
 /** Oltre questo tempo lo spinner del pull-to-refresh si chiude anche se la lettura non è finita */
 const SPINNER_MAX_MS = 20000;
+/** Per quanto la home mostra la partita appena conclusa (da partite.conclusa_il) */
+const FINISHED_SHOWN_MS = 60 * 60 * 1000;
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const { demoLive } = useApp();
@@ -118,12 +120,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh, reload]);
 
+  // Partita appena conclusa: resta nella card della home (chiusa) per FINISHED_SHOWN_MS da conclusa_il.
+  // now si aggiorna allo scadere, così la card sparisce da sola anche senza nuove letture.
+  const [now, setNow] = useState(() => Date.now());
+  const justFinished = useMemo(() => {
+    const recent = data.matches
+      .filter((m) => m.status === 'finished' && m.finishedAt && now - Date.parse(m.finishedAt) < FINISHED_SHOWN_MS)
+      .sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!));
+    return recent[0] ?? null;
+  }, [data.matches, now]);
+  useEffect(() => {
+    if (!justFinished) return;
+    const t = setTimeout(() => setNow(Date.now()), Math.max(0, Date.parse(justFinished.finishedAt!) + FINISHED_SHOWN_MS - Date.now()) + 1000);
+    return () => clearTimeout(t);
+  }, [justFinished]);
+  // le letture nuove ricalcolano la finestra con l'ora attuale
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- allinea l'ora usata per la finestra ai dati appena letti
+  useEffect(() => setNow(Date.now()), [data.matches]);
+
   const liveMatch = useMemo(() => {
     const real = data.matches.find((m) => m.status === 'live');
     if (real) return real;
+    if (justFinished) return justFinished;
     // La partita demo non è nel calendario: se l'anteprima è attiva diventa la diretta
     return demoLive ? { ...mock.demoMatch, status: 'live' as const } : null;
-  }, [data.matches, demoLive]);
+  }, [data.matches, demoLive, justFinished]);
 
   const value = useMemo<DataCtx>(
     () => ({ ...data, liveMatch, loading, error, refresh }),
