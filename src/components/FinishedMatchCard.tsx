@@ -5,7 +5,7 @@ import { MatchTeam } from './MatchRow';
 import { Txt } from './Txt';
 import { US } from '@/constants';
 import { useTheme } from '@/theme/ThemeProvider';
-import { palette, space } from '@/theme/colors';
+import { space } from '@/theme/colors';
 import type { Match, MatchMvp } from '@/types';
 
 /**
@@ -76,7 +76,7 @@ export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchM
   );
 }
 
-/** MVP votata: titolo come "Partita conclusa" con i fuochi d'artificio a sinistra, poi nome e numero, squadra e voti, tutto al centro */
+/** MVP votata: titolo come "Partita conclusa" con i fuochi d'artificio multicolore a sinistra, poi nome e numero, squadra e sotto i voti, tutto al centro */
 function MvpBlock({ mvp, team }: { mvp: MatchMvp; team: (side: 'us' | 'opp') => string }) {
   const shared = mvp.players.length > 1;
   const names = mvp.players.map((p) => `${p.name}${p.number != null ? ` #${p.number}` : ''}`).join(' · ');
@@ -84,13 +84,14 @@ function MvpBlock({ mvp, team }: { mvp: MatchMvp; team: (side: 'us' | 'opp') => 
   const votes = `${mvp.votes}/${mvp.total} ${mvp.total === 1 ? 'voto' : 'voti'}${shared ? ' ciascuna' : ''}`;
   return (
     <View accessible accessibilityLabel={`${shared ? 'MVP condivisa' : 'MVP del match'}: ${mvp.players.map((p) => `${p.name}, ${team(p.side)}`).join('; ')}, ${votes}`}
-      style={{ alignItems: 'center', gap: space.xs }}>
+      style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.xs }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
-        <FireworksIcon size={15} color={palette.gold} />
+        <FireworksIcon size={16} />
         <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>{shared ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
       </View>
-      <Txt w={800} size={14} center numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{names}</Txt>
-      <Txt size={12} color="muted" center numberOfLines={1}>{teams} · {votes}</Txt>
+      <Txt w={800} size={17} display={false} center numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ marginTop: space.xs }}>{names}</Txt>
+      <Txt w={600} size={13} color="muted" center numberOfLines={1}>{teams}</Txt>
+      <Txt w={700} size={13} center tnum>{votes}</Txt>
     </View>
   );
 }

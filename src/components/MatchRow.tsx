@@ -12,7 +12,7 @@ import { longDate, timeOf } from '@/lib/format';
 import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Match, MatchMvp } from '@/types';
-import { palette, space } from '@/theme/colors';
+import { space } from '@/theme/colors';
 
 interface Props {
   match: Match;
@@ -129,7 +129,7 @@ export function MvpLine({ mvp, homeName, awayName, homeIsUs }: { mvp: MatchMvp; 
   return (
     <View accessible accessibilityLabel={`${mvp.players.length > 1 ? 'MVP condivisa' : 'MVP'}: ${mvp.players.map((p) => `${p.name}, ${team(p.side)}`).join('; ')}, ${votes}`}
       style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-      <FireworksIcon size={20} color={palette.gold} />
+      <FireworksIcon size={20} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Txt w={800} size={10.5} color="muted" style={{ letterSpacing: 0.6 }}>{mvp.players.length > 1 ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
         <Txt w={800} size={13} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{names}</Txt>
