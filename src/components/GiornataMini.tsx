@@ -49,10 +49,10 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
 }
 
 /** Intestazione del tabellone: titolo a sinistra, sopra le colonne "SET" (set vinti) e numeri dei parziali */
-export function SetsHeader({ title }: { title?: string }) {
+export function SetsHeader({ title, bare }: { title?: string; bare?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-      <Txt w={600} size={13} color="muted" style={{ flex: 1 }}>{title ?? ''}</Txt>
+      {bare ? null : <Txt w={600} size={13} color="muted" style={{ flex: 1 }}>{title ?? ''}</Txt>}
       <Txt w={700} size={10} color="muted" center style={{ width: WON_W, letterSpacing: 0.4 }}>SET</Txt>
       <View style={{ flexDirection: 'row', gap: 2 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {SETS.map((n) => <Txt key={n} w={600} size={10} color="muted" center style={{ width: SET_W }}>{n}</Txt>)}
@@ -79,9 +79,12 @@ function Game({ g }: { g: LeagueGame }) {
   );
 }
 
-/** Riga di una squadra nel tabellone: stemma, nome intero, set vinti e i parziali (suo punteggio per set) */
-export function TeamLine({ name, logo, won, lost, sets, hasScore, final }: {
-  name: string; logo?: LeagueGame['homeLogo']; won?: number | null; lost?: number | null; sets: [number, number][]; hasScore: boolean; final: boolean;
+/**
+ * Riga di una squadra nel tabellone: stemma, nome intero, set vinti e i parziali (suo punteggio per set).
+ * bare: solo set vinti e parziali, senza stemma e nome (la squadra si legge già sopra, es. prima pagina della card)
+ */
+export function TeamLine({ name, logo, won, lost, sets, hasScore, final, bare }: {
+  name: string; logo?: LeagueGame['homeLogo']; won?: number | null; lost?: number | null; sets: [number, number][]; hasScore: boolean; final: boolean; bare?: boolean;
 }) {
   const { c } = useTheme();
   // a partita finita la perdente si attenua; in corso nessuna
@@ -89,8 +92,12 @@ export function TeamLine({ name, logo, won, lost, sets, hasScore, final }: {
   const dim = final && hasScore && !winner;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-      <TeamBadge name={name} logo={logo} size={22} />
-      <Txt w={winner ? 800 : 600} size={12.5} color={dim ? 'muted' : undefined} style={{ flex: 1, minWidth: 0 }}>{name}</Txt>
+      {bare ? null : (
+        <>
+          <TeamBadge name={name} logo={logo} size={22} />
+          <Txt w={winner ? 800 : 600} size={12.5} color={dim ? 'muted' : undefined} style={{ flex: 1, minWidth: 0 }}>{name}</Txt>
+        </>
+      )}
       <Txt w={800} display size={17} center tnum color={dim ? 'muted' : undefined} style={{ width: WON_W }}>{hasScore ? won : ''}</Txt>
       <View style={{ flexDirection: 'row', gap: 2 }}>
         {SETS.map((n, i) => {

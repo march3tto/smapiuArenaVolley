@@ -4,14 +4,13 @@ import { SetsHeader, TeamLine } from './GiornataMini';
 import { MatchTeam, MvpLine } from './MatchRow';
 import { Txt } from './Txt';
 import { US } from '@/constants';
-import { longDate, timeOf } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import type { Match, MatchMvp } from '@/types';
 
 /**
- * Prima pagina della card "Partita conclusa" in home: "Partita conclusa" e campionato in testa (senza sfondo), data,
- * stemmi con il risultato, i set a tabellone come nella seconda pagina (righe di GiornataMini) e l'MVP votata.
+ * Prima pagina della card "Partita conclusa" in home: "Partita conclusa" in testa (senza sfondo), stemmi con il risultato,
+ * i set a tabellone come nella seconda pagina (solo numeri) e l'MVP votata, separati da una linea.
  */
 export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchMvp | null }) {
   const { c } = useTheme();
@@ -28,19 +27,12 @@ export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchM
   const won = hasScore && our > opp;
   // parziali dal punto di vista della squadra di casa
   const sets = (m.sets ?? []).map((s) => (homeIsUs ? [s.our, s.opp] : [s.opp, s.our]) as [number, number]);
-  const season = m.season || m.competition?.name || 'Campionato';
 
   return (
     <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, padding: space.md, gap: space.md }}>
-      <View style={{ gap: space.xs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-            <CircleCheck size={13} color={c.ok} strokeWidth={2.5} />
-            <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>PARTITA CONCLUSA</Txt>
-          </View>
-          <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{season}</Txt>
-        </View>
-        <Txt w={600} size={13} color="muted" center>{longDate(m.date)} · {timeOf(m.date)}</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
+        <CircleCheck size={13} color={c.ok} strokeWidth={2.5} />
+        <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>PARTITA CONCLUSA</Txt>
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -58,15 +50,30 @@ export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchM
         <MatchTeam name={awayName} logo={awayLogo} />
       </View>
 
-      {sets.length && hasScore ? (
-        <View accessible accessibilityLabel={`Parziali: ${sets.map((s) => `${s[0]}-${s[1]}`).join(', ')}`} style={{ gap: 6 }}>
-          <SetsHeader />
-          <TeamLine name={homeName} logo={homeLogo} won={homeSets} lost={awaySets} sets={sets} hasScore final />
-          <TeamLine name={awayName} logo={awayLogo} won={awaySets} lost={homeSets} sets={sets.map(([a, b]) => [b, a] as [number, number])} hasScore final />
-        </View>
+      {sets.length > 0 && hasScore ? (
+        <>
+          <Divider />
+          {/* solo numeri, al centro: casa sopra, ospite sotto, come gli stemmi qui sopra */}
+          <View accessible accessibilityLabel={`Parziali: ${sets.map((s) => `${s[0]}-${s[1]}`).join(', ')}`} style={{ gap: 6, alignSelf: 'center' }}>
+            <SetsHeader bare />
+            <TeamLine bare name={homeName} won={homeSets} lost={awaySets} sets={sets} hasScore final />
+            <TeamLine bare name={awayName} won={awaySets} lost={homeSets} sets={sets.map(([a, b]) => [b, a] as [number, number])} hasScore final />
+          </View>
+        </>
       ) : null}
 
-      {mvp ? <MvpLine mvp={mvp} homeName={homeName} awayName={awayName} homeIsUs={homeIsUs} /> : null}
+      {mvp ? (
+        <>
+          <Divider />
+          <MvpLine mvp={mvp} homeName={homeName} awayName={awayName} homeIsUs={homeIsUs} />
+        </>
+      ) : null}
     </View>
   );
+}
+
+/** Linea sottile tra risultato, tabellone dei set e MVP */
+function Divider() {
+  const { c } = useTheme();
+  return <View style={{ height: 1, backgroundColor: c.line }} />;
 }
