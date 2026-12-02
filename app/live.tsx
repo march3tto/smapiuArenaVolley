@@ -3,7 +3,7 @@ import { Animated, AppState, ScrollView, View, type HostInstance } from 'react-n
 import { RefreshControl } from '@/components/RefreshControl';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AlertTriangle, Plus, RotateCcw, Timer, Trophy, Volleyball } from 'lucide-react-native';
+import { AlertTriangle, CircleCheck, Plus, RotateCcw, Timer, Volleyball } from 'lucide-react-native';
 import { AttaccoPanel } from '@/components/AttaccoPanel';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { Button } from '@/components/Button';
@@ -12,7 +12,7 @@ import { PlayerSlot } from '@/components/FloatingPlayer';
 import { HiddenScore } from '@/components/HiddenScore';
 import { SetsHeader, TeamLine } from '@/components/GiornataMini';
 import { LineupPanel } from '@/components/LineupPanel';
-import { LiveDot } from '@/components/LiveDot';
+import { LiveSignal } from '@/components/LiveDot';
 import { MvpPanel } from '@/components/MvpPanel';
 import { PointPicker, type Anchor } from '@/components/PointPicker';
 import { Pressy } from '@/components/Pressy';
@@ -153,16 +153,19 @@ export default function Live() {
     if (base != null) lineup.moveToZone(sub.in, base);
   };
 
+  const header = [m.competition?.name || m.season || null, m.giornata != null ? `${m.giornata}ª giornata` : null].filter(Boolean).join(' · ');
+
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       {/* il video resta fisso in alto mentre sotto scorrono punteggio e cronaca */}
       <PlayerSlot />
       <ScrollView style={{ flex: 1, backgroundColor: c.bg }} refreshControl={refreshControl} contentContainerStyle={{ padding: space.md, gap: space.md, paddingBottom: insets.bottom + space.xl, width: '100%', maxWidth: 900, alignSelf: 'center' }}>
         <Card style={{ gap: space.md, borderColor: 'rgba(255,213,3,0.5)', borderWidth: 1.5 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
-            {live.finished ? <Trophy size={14} color={c.accent} fill={c.accent} /> : <LiveDot />}
-            <Txt w={700} size={13} color={live.finished ? 'accent' : 'live'}>{live.finished ? 'Finale' : 'In diretta'}</Txt>
-            <Txt size={13} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>· {m.venue}</Txt>
+          {/* intestazione come nelle card della home: stato · campionato · giornata */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
+            {live.finished ? <CircleCheck size={13} color={c.ok} strokeWidth={2.5} /> : <LiveSignal size={13} color={c.live} />}
+            <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>{live.finished ? 'PARTITA CONCLUSA' : 'LIVE'}</Txt>
+            {header ? <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>· {header}</Txt> : null}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
             <Side {...L} flash={!hidden && live.lastPoint?.side === L.side ? live.lastPoint.key : 0} serving={L.serving && !live.finished} server={serverOf(L.side)}
