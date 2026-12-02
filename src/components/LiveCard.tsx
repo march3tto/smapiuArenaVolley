@@ -19,7 +19,7 @@ import { usePlayer, useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import { LiveLogos } from './LiveLogos';
-import { GiornataMini } from './GiornataMini';
+import { GiornataMini, useAltrePartite } from './GiornataMini';
 import { FinishedMatchCard } from './FinishedMatchCard';
 import { useMatchMvp } from '@/hooks/useMatchMvp';
 
@@ -45,6 +45,8 @@ export function LiveCard() {
   const m = live.match;
   const concluded = m?.status === 'finished';
   const mvp = useMatchMvp(m, concluded);
+  // altre gare della giornata, una pagina per giorno dopo la nostra partita
+  const altre = useAltrePartite(concluded && m?.giornata != null ? m.giornata : null, m?.girone || GIRONE);
   if (!m) return null;
   const home = m.homeAway === 'casa';
   const us = m.usName ?? US;
@@ -61,22 +63,27 @@ export function LiveCard() {
     return (
       <>
         <View style={{ gap: space.sm }}>
-          {/* 1ª pagina: "Partita conclusa" e campionato, risultato, set a tabellone e MVP votata (FinishedMatchCard); non si tocca.
-              2ª pagina (solo partite di campionato): le altre gare della giornata. Le pagine hanno la stessa altezza. */}
+          {/* 1ª pagina: "Partita conclusa", risultato, parziali e MVP votata (FinishedMatchCard); non si tocca.
+              Dalla 2ª (solo partite di campionato): le altre gare della giornata, una pagina per giorno (in attesa, errore o
+              nessuna gara: una pagina sola che lo dice). Le pagine hanno la stessa altezza. */}
           {m.giornata != null ? (
             <View onLayout={(e) => setPageW(e.nativeEvent.layout.width)}>
               {pageW ? (
                 <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
                   onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}>
                   <View style={{ width: pageW }}><FinishedMatchCard match={m} mvp={mvp} /></View>
-                  <View style={{ width: pageW }}><GiornataMini giornata={m.giornata} girone={m.girone || GIRONE} /></View>
+                  {altre.days?.length ? altre.days.map((d) => (
+                    <View key={d.day} style={{ width: pageW }}><GiornataMini day={d} /></View>
+                  )) : (
+                    <View style={{ width: pageW }}><GiornataMini day={altre.days ? undefined : null} error={altre.error} /></View>
+                  )}
                 </ScrollView>
               ) : null}
             </View>
           ) : (
             <FinishedMatchCard match={m} mvp={mvp} />
           )}
-          {m.giornata != null ? <PageDots count={2} active={page} /> : null}
+          {m.giornata != null ? <PageDots count={1 + Math.max(1, altre.days?.length ?? 0)} active={page} /> : null}
         </View>
       </>
     );

@@ -13,41 +13,51 @@ const SETS = [1, 2, 3, 4, 5];
 const SET_W = 22;
 const WON_W = 20;
 
-/**
- * Le altre gare della giornata (senza la nostra), come un tabellone: due righe per gara, una per squadra, con stemma,
- * nome intero (va a capo se lungo), set vinti e parziali; in evidenza la vincente e il punteggio più alto di ogni set.
- * Gare per giorno, in ordine di data e ora. Seconda pagina della card "Partita conclusa" in home.
- */
-export function GiornataMini({ giornata, girone }: { giornata: number; girone: string }) {
-  const { c } = useTheme();
-  const [games, setGames] = useState<LeagueGame[] | null>(null);
-  const [error, setError] = useState(false);
+/** Gare di un giorno: giorno (es. "sabato 28 novembre") e gare in ordine di ora */
+export interface GiornoGare { day: string; list: LeagueGame[] }
 
+/**
+ * Le altre gare della giornata (senza la nostra), raggruppate per giorno e in ordine di data e ora.
+ * days null finché la lettura non arriva (o se è fallita: error); giornata null: niente lettura.
+ */
+export function useAltrePartite(giornata: number | null, girone: string): { days: GiornoGare[] | null; error: boolean } {
+  const [res, setRes] = useState<{ key: string; days: GiornoGare[] | null; error: boolean } | null>(null);
+  const key = `${giornata}|${girone}`;
   useEffect(() => {
+    if (giornata == null) return;
     let alive = true;
     fetchGiornata(giornata, girone).then(
-      (list) => { if (alive) { setGames(list.filter((g) => g.matchId == null)); setError(false); } },
-      () => { if (alive) setError(true); },
+      (list) => { if (alive) setRes({ key, days: byDay(list.filter((g) => g.matchId == null)), error: false }); },
+      () => { if (alive) setRes({ key, days: null, error: true }); },
     );
     return () => {
       alive = false;
     };
-  }, [giornata, girone]);
+  }, [giornata, girone, key]);
+  return res?.key === key ? { days: res.days, error: res.error } : { days: null, error: false };
+}
 
+/**
+ * Pagina "Le altre partite" della card "Partita conclusa" in home: le gare di un giorno come un tabellone, due righe per
+ * gara, una per squadra, con stemma, nome intero (va a capo se lungo), set vinti e parziali; in evidenza la vincente e il
+ * punteggio più alto di ogni set. Una pagina per giorno; senza giorno mostra caricamento, errore o nessuna gara.
+ */
+export function GiornataMini({ day, error }: { day?: GiornoGare | null; error?: boolean }) {
+  const { c } = useTheme();
   // bordo giallo come la card della diretta
   return (
     <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
       <SetsHeader title="Le altre partite" />
-      {games == null ? (
-        error ? <Txt size={12.5} color="muted" center>Risultati non disponibili al momento.</Txt> : <ActivityIndicator color={c.accent} style={{ marginTop: space.md }} />
-      ) : games.length ? (
-        byDay(games).map(({ day, list }) => (
-          <View key={day} style={{ gap: space.md }}>
-            {/* giorno della gara: le gare non ancora giocate mostrano poi l'orario */}
-            <Txt w={700} size={11} color="muted" style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>{day}</Txt>
-            {list.map((g) => <Game key={g.id} g={g} />)}
-          </View>
-        ))
+      {day ? (
+        <View style={{ gap: space.md }}>
+          {/* giorno delle gare: quelle non ancora giocate mostrano poi l'orario */}
+          <Txt w={700} size={11} color="muted" style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>{day.day}</Txt>
+          {day.list.map((g) => <Game key={g.id} g={g} />)}
+        </View>
+      ) : error ? (
+        <Txt size={12.5} color="muted" center>Risultati non disponibili al momento.</Txt>
+      ) : day === null ? (
+        <ActivityIndicator color={c.accent} style={{ marginTop: space.md }} />
       ) : (
         <Txt size={12.5} color="muted" center>Nessun&apos;altra partita in questa giornata.</Txt>
       )}
@@ -56,8 +66,8 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
 }
 
 /** Gare in ordine di data e ora, raggruppate per giorno (es. "sabato 28 novembre") */
-function byDay(games: LeagueGame[]): { day: string; list: LeagueGame[] }[] {
-  const out: { day: string; list: LeagueGame[] }[] = [];
+function byDay(games: LeagueGame[]): GiornoGare[] {
+  const out: GiornoGare[] = [];
   for (const g of [...games].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) {
     const day = longDate(g.date);
     const last = out[out.length - 1];
