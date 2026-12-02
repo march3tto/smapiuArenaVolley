@@ -64,9 +64,11 @@ export function FinishedMatchCard({ match: m }: { match: Match }) {
 
       {sets.length > 0 && hasScore ? (
         <>
-          {/* tabellone dei set come nelle altre partite, solo parziali (squadre e set vinti sono sopra), al centro: casa sopra */}
-          <View accessible accessibilityLabel={`Parziali: ${sets.map((x) => `${x[0]}-${x[1]}`).join(', ')}`} style={{ gap: 6, alignSelf: 'center' }}>
-            <SetsHeader bare noWon />
+          {/* tabellone dei set come nelle altre partite, allineato a destra: solo parziali (squadre e set vinti sono sopra,
+              la colonna SET resta vuota), casa sopra; una linea tra intestazione e righe */}
+          <View accessible accessibilityLabel={`Parziali: ${sets.map((x) => `${x[0]}-${x[1]}`).join(', ')}`} style={{ gap: 6 }}>
+            <SetsHeader />
+            <View style={{ height: 1, backgroundColor: c.line }} />
             <TeamLine bare noWon name={homeName} won={homeSets} lost={awaySets} sets={sets} hasScore final />
             <TeamLine bare noWon name={awayName} won={awaySets} lost={homeSets} sets={sets.map(([x, y]) => [y, x] as [number, number])} hasScore final />
           </View>
