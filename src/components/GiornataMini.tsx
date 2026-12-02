@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { HiddenScore } from './HiddenScore';
 import { TeamBadge } from './TeamBadge';
 import { Txt } from './Txt';
 import { fetchGiornata } from '@/lib/api';
@@ -79,14 +80,17 @@ function byDay(games: LeagueGame[]): GiornoGare[] {
   return out;
 }
 
-/** Intestazione del tabellone: titolo a sinistra, sopra le colonne "SET" (set vinti) e numeri dei parziali */
-export function SetsHeader({ title }: { title?: string }) {
+/**
+ * Intestazione del tabellone: titolo a sinistra, sopra le colonne "SET" (set vinti) e numeri dei parziali.
+ * current: indice del set in corso (diretta), il suo numero in giallo
+ */
+export function SetsHeader({ title, current }: { title?: string; current?: number | null }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
       <Txt w={600} size={13} color="muted" style={{ flex: 1 }}>{title ?? ''}</Txt>
       <Txt w={700} size={10} color="muted" center style={{ width: WON_W, letterSpacing: 0.4 }}>SET</Txt>
       <View style={{ flexDirection: 'row', gap: 2 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {SETS.map((n) => <Txt key={n} w={600} size={10} color="muted" center style={{ width: SET_W }}>{n}</Txt>)}
+        {SETS.map((n, i) => <Txt key={n} w={i === current ? 800 : 600} size={10} color={i === current ? 'accent' : 'muted'} center style={{ width: SET_W }}>{n}</Txt>)}
       </View>
     </View>
   );
@@ -112,11 +116,13 @@ function Game({ g }: { g: LeagueGame }) {
 
 /**
  * Riga di una squadra nel tabellone: stemma, nome intero, set vinti e i parziali (suo punteggio per set).
- * noLogo: senza stemma, solo il nome; noWon: colonna dei set vinti
- * vuota (es. prima pagina della card, dove squadre e set vinti si leggono già sopra)
+ * noLogo: senza stemma, solo il nome; noWon: colonna dei set vinti vuota (es. prima pagina della card e diretta, dove
+ * squadre e set vinti si leggono già sopra). current: indice del set in corso (punteggio in giallo, nessuna vincitrice);
+ * hidden: punteggi coperti (video della diretta aperto).
  */
-export function TeamLine({ name, logo, won, lost, sets, hasScore, final, noLogo, noWon }: {
-  name: string; logo?: LeagueGame['homeLogo']; won?: number | null; lost?: number | null; sets: [number, number][]; hasScore: boolean; final: boolean; noLogo?: boolean; noWon?: boolean;
+export function TeamLine({ name, logo, won, lost, sets, hasScore, final, noLogo, noWon, current, hidden }: {
+  name: string; logo?: LeagueGame['homeLogo']; won?: number | null; lost?: number | null; sets: [number, number][]; hasScore: boolean; final: boolean;
+  noLogo?: boolean; noWon?: boolean; current?: number | null; hidden?: boolean;
 }) {
   const { c } = useTheme();
   // a partita finita la perdente si attenua; in corso nessuna
@@ -130,9 +136,11 @@ export function TeamLine({ name, logo, won, lost, sets, hasScore, final, noLogo,
       <View style={{ flexDirection: 'row', gap: 2 }}>
         {SETS.map((n, i) => {
           const s = sets[i];
-          const best = !!s && s[0] > s[1];
+          if (s && hidden) return <View key={n} style={{ width: SET_W, alignItems: 'center' }}><HiddenScore width={18} height={16} radius={4} /></View>;
+          const live = i === current;
+          const best = !!s && !live && s[0] > s[1];
           return (
-            <Txt key={n} w={best ? 800 : 500} size={12} center tnum color={best ? c.text : 'muted'} style={{ width: SET_W }}>{s ? s[0] : ''}</Txt>
+            <Txt key={n} w={best || live ? 800 : 500} size={12} center tnum color={live ? 'accent' : best ? c.text : 'muted'} style={{ width: SET_W }}>{s ? s[0] : ''}</Txt>
           );
         })}
       </View>

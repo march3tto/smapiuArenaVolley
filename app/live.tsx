@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PlayerSlot } from '@/components/FloatingPlayer';
 import { HiddenScore } from '@/components/HiddenScore';
+import { SetsHeader, TeamLine } from '@/components/GiornataMini';
 import { LineupPanel } from '@/components/LineupPanel';
 import { LiveDot } from '@/components/LiveDot';
 import { MvpPanel } from '@/components/MvpPanel';
@@ -189,36 +190,18 @@ export default function Live() {
 
           {live.timeout ? <TimeoutBanner team={live.timeout.side === L.side ? L.name : R.name} until={live.timeout.until} /> : null}
 
-          <View style={{ borderTopWidth: 1, borderTopColor: c.line, paddingTop: space.md }}>
-            <View style={{ flexDirection: 'row' }}>
-              <Txt size={12} color="muted" style={{ flex: 1 }}> </Txt>
-              {rowsSets.map((_, i) => (
-                <Txt key={i} w={600} size={11} center color={i === rowsSets.length - 1 && !live.finished ? 'accent' : 'muted'} style={{ width: 34 }}>{i + 1}°</Txt>
-              ))}
-            </View>
+          {/* tabellone dei set come nella card "Partita conclusa": SET 1-5, linea, una riga per squadra con nome e parziali
+              (colonna SET vuota: i set vinti sono sopra); il set in corso in giallo; con il video aperto punteggi coperti */}
+          <View style={{ borderTopWidth: 1, borderTopColor: c.line, paddingTop: space.md, gap: 6 }}>
+            <SetsHeader current={live.finished ? null : rowsSets.length - 1} />
+            <View style={{ height: 1, backgroundColor: c.line }} />
             {[L, R].map((t) => (
-              <View key={t.name} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: c.line }}>
-                <Txt w={700} size={12} numberOfLines={2} style={{ flex: 1, paddingRight: space.sm }}>{t.name}</Txt>
-                {rowsSets.map((s, i) => {
-                  const mine = t.side === 'us' ? s.our : s.opp;
-                  const theirs = t.side === 'us' ? s.opp : s.our;
-                  const current = i === rowsSets.length - 1 && !live.finished;
-                  // oscurato: niente punti né set vinti evidenziati
-                  const won = !hidden && !current && mine > theirs;
-                  return hidden ? (
-                    <View key={i} style={{ width: 34, alignItems: 'center' }}><HiddenScore width={26} height={22} radius={6} /></View>
-                  ) : (
-                    // set vinto: numero su pastiglia oro piena, ben visibile anche in modalità chiara
-                    <View key={i} style={{ width: 34, alignItems: 'center' }}>
-                      <Txt w={won || current ? 800 : 400} size={13} center tnum color={won ? palette.onGold : 'text'}
-                        style={{ minWidth: 28, backgroundColor: won ? palette.gold : current ? c.fill : undefined, paddingVertical: space.xs, borderRadius: 6, overflow: 'hidden' }}>{mine}</Txt>
-                    </View>
-                  );
-                })}
-              </View>
+              <TeamLine key={t.name} noLogo noWon name={t.name} won={t.sets} lost={t === L ? R.sets : L.sets} hasScore final={live.finished && !hidden}
+                current={live.finished ? null : rowsSets.length - 1} hidden={hidden}
+                sets={rowsSets.map((x) => (t.side === 'us' ? [x.our, x.opp] : [x.opp, x.our]) as [number, number])} />
             ))}
           </View>
-  
+
           <View style={{ gap: space.sm, alignItems: 'center' }}>
             {m.youtubeLiveId ? (
               <Button label={hidden ? 'Diretta aperta' : 'Guarda la diretta'} sublabel={hidden ? '(punteggio oscurato)' : undefined} variant="gold" icon={<LiveLogos />}
