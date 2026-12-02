@@ -20,8 +20,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import { LiveLogos } from './LiveLogos';
 import { GiornataMini } from './GiornataMini';
-import { MatchRow } from './MatchRow';
-import { CircleCheck } from 'lucide-react-native';
+import { FinishedMatchCard } from './FinishedMatchCard';
 import { useMatchMvp } from '@/hooks/useMatchMvp';
 
 /**
@@ -62,27 +61,20 @@ export function LiveCard() {
     return (
       <>
         <View style={{ gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: 8, backgroundColor: c.fill }}>
-              <CircleCheck size={13} color={c.ok} strokeWidth={2.5} />
-              <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>PARTITA CONCLUSA</Txt>
-            </View>
-            <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{season}</Txt>
-          </View>
-          {/* 1ª pagina: lo stesso contenuto dei Risultati in una card semplice (senza biglietto), con l'MVP votata; non si tocca.
+          {/* 1ª pagina: "Partita conclusa" e campionato, risultato, set a tabellone e MVP votata (FinishedMatchCard); non si tocca.
               2ª pagina (solo partite di campionato): le altre gare della giornata. Le pagine hanno la stessa altezza. */}
           {m.giornata != null ? (
             <View onLayout={(e) => setPageW(e.nativeEvent.layout.width)}>
               {pageW ? (
                 <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
                   onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}>
-                  <View style={{ width: pageW }}><MatchRow match={{ ...m, mvp }} ticket={false} venue={false} /></View>
+                  <View style={{ width: pageW }}><FinishedMatchCard match={m} mvp={mvp} /></View>
                   <View style={{ width: pageW }}><GiornataMini giornata={m.giornata} girone={m.girone || GIRONE} /></View>
                 </ScrollView>
               ) : null}
             </View>
           ) : (
-            <MatchRow match={{ ...m, mvp }} ticket={false} venue={false} />
+            <FinishedMatchCard match={m} mvp={mvp} />
           )}
           {m.giornata != null ? <PageDots count={2} active={page} /> : null}
         </View>

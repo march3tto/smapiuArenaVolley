@@ -20,14 +20,10 @@ interface Props {
   liveSets?: { our: number; opp: number };
   /** Tocco sulla card: diretta se è live, altrimenti tutte le gare della giornata */
   onPress?: () => void;
-  /** false: card semplice, senza matrice, perforazione e tacche del biglietto (es. partita conclusa in home) */
-  ticket?: boolean;
-  /** false: senza la riga casa/trasferta con la sede (es. partita conclusa in home) */
-  venue?: boolean;
 }
 
 /** Riga partita: giornata e andata/ritorno in verticale a sinistra (se presente), data e ora centrate, stemmi, risultato, parziali e MVP votata */
-export function MatchRow({ match: m, liveSets, onPress, ticket = true, venue = true }: Props) {
+export function MatchRow({ match: m, liveSets, onPress }: Props) {
   const { c } = useTheme();
   const homeIsUs = m.homeAway === 'casa';
   const homeName = homeIsUs ? US : m.opponent;
@@ -52,9 +48,9 @@ export function MatchRow({ match: m, liveSets, onPress, ticket = true, venue = t
 
   return (
     <Pressy onPress={onPress} disabled={!onPress} scaleTo={0.98} style={{ flexDirection: 'row', borderRadius: 22, overflow: 'hidden', backgroundColor: c.card, borderWidth: 1, borderColor: border }}>
-      {ticket ? <SeasonLabel label={label} col={stubColor} /> : null}
+      <SeasonLabel label={label} col={stubColor} />
 
-      {ticket ? <Perforation color={border} /> : null}
+      <Perforation color={border} />
 
       <View style={{ flex: 1, padding: space.md, gap: space.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm }}>
@@ -63,7 +59,7 @@ export function MatchRow({ match: m, liveSets, onPress, ticket = true, venue = t
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Team name={homeName} logo={homeIsUs ? null : m.opponentLogo} />
+          <MatchTeam name={homeName} logo={homeIsUs ? null : m.opponentLogo} />
           <View style={{ minWidth: 72, alignItems: 'center' }}>
             {hidden ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
@@ -86,16 +82,14 @@ export function MatchRow({ match: m, liveSets, onPress, ticket = true, venue = t
               </View>
             )}
           </View>
-          <Team name={awayName} logo={homeIsUs ? m.opponentLogo : null} />
+          <MatchTeam name={awayName} logo={homeIsUs ? m.opponentLogo : null} />
         </View>
 
         <View style={{ alignItems: 'center', gap: space.sm }}>
-          {venue ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-              {homeIsUs ? <House size={12} color={c.accent} fill={c.accent} accessibilityLabel="In casa" /> : <Bus size={12} color={c.accent} accessibilityLabel="In trasferta" />}
-              <Txt size={12.5} color="muted">{m.venue}</Txt>
-            </View>
-          ) : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+            {homeIsUs ? <House size={12} color={c.accent} fill={c.accent} accessibilityLabel="In casa" /> : <Bus size={12} color={c.accent} accessibilityLabel="In trasferta" />}
+            <Txt size={12.5} color="muted">{m.venue}</Txt>
+          </View>
           {m.sets && m.sets.length && played ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs }}>
               {m.sets.map((s, i) => {
@@ -119,18 +113,14 @@ export function MatchRow({ match: m, liveSets, onPress, ticket = true, venue = t
       </View>
 
       {/* tacche del biglietto ai due capi della perforazione */}
-      {ticket ? (
-        <>
-          <Notch left={STUB_WIDTH} top border={border} />
-          <Notch left={STUB_WIDTH} border={border} />
-        </>
-      ) : null}
+      <Notch left={STUB_WIDTH} top border={border} />
+      <Notch left={STUB_WIDTH} border={border} />
     </Pressy>
   );
 }
 
 /** MVP votata in app: fuochi d'artificio, nome (o nomi, se condivisa) con il numero di maglia, squadra e voti sul totale */
-function MvpLine({ mvp, homeName, awayName, homeIsUs }: { mvp: MatchMvp; homeName: string; awayName: string; homeIsUs: boolean }) {
+export function MvpLine({ mvp, homeName, awayName, homeIsUs }: { mvp: MatchMvp; homeName: string; awayName: string; homeIsUs: boolean }) {
   const team = (side: 'us' | 'opp') => ((side === 'us') === homeIsUs ? homeName : awayName);
   const names = mvp.players.map((p) => `${p.name}${p.number != null ? ` #${p.number}` : ''}`).join(' · ');
   // squadre delle vincitrici, una volta sola (l'MVP condivisa può essere di entrambe)
@@ -222,7 +212,7 @@ function SeasonLabel({ label, col }: { label: string; col: { fg: string; bg: str
   );
 }
 
-function Team({ name, logo }: { name: string; logo?: string | number | null }) {
+export function MatchTeam({ name, logo }: { name: string; logo?: string | number | null }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: space.sm }}>
       <TeamBadge name={name} logo={logo} size={44} />

@@ -36,14 +36,7 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
 
   return (
     <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, padding: space.md, gap: space.md }}>
-      {/* intestazione: titolo a sinistra, sopra le colonne "SET" e numeri dei parziali */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Txt w={600} size={13} color="muted" style={{ flex: 1 }}>{giornata}ª giornata · le altre partite</Txt>
-        <Txt w={700} size={10} color="muted" center style={{ width: WON_W, letterSpacing: 0.4 }}>SET</Txt>
-        <View style={{ flexDirection: 'row', gap: 2 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {SETS.map((n) => <Txt key={n} w={600} size={10} color="muted" center style={{ width: SET_W }}>{n}</Txt>)}
-        </View>
-      </View>
+      <SetsHeader title={`${giornata}ª giornata · le altre partite`} />
       {games == null ? (
         error ? <Txt size={12.5} color="muted" center>Risultati non disponibili al momento.</Txt> : <ActivityIndicator color={c.accent} style={{ marginTop: space.md }} />
       ) : games.length ? (
@@ -51,6 +44,19 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
       ) : (
         <Txt size={12.5} color="muted" center>Nessun&apos;altra partita in questa giornata.</Txt>
       )}
+    </View>
+  );
+}
+
+/** Intestazione del tabellone: titolo a sinistra, sopra le colonne "SET" (set vinti) e numeri dei parziali */
+export function SetsHeader({ title }: { title?: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Txt w={600} size={13} color="muted" style={{ flex: 1 }}>{title ?? ''}</Txt>
+      <Txt w={700} size={10} color="muted" center style={{ width: WON_W, letterSpacing: 0.4 }}>SET</Txt>
+      <View style={{ flexDirection: 'row', gap: 2 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {SETS.map((n) => <Txt key={n} w={600} size={10} color="muted" center style={{ width: SET_W }}>{n}</Txt>)}
+      </View>
     </View>
   );
 }
@@ -73,8 +79,8 @@ function Game({ g }: { g: LeagueGame }) {
   );
 }
 
-/** Riga di una squadra: stemma, nome intero, set vinti e i parziali (suo punteggio per set) */
-function TeamLine({ name, logo, won, lost, sets, hasScore, final }: {
+/** Riga di una squadra nel tabellone: stemma, nome intero, set vinti e i parziali (suo punteggio per set) */
+export function TeamLine({ name, logo, won, lost, sets, hasScore, final }: {
   name: string; logo?: LeagueGame['homeLogo']; won?: number | null; lost?: number | null; sets: [number, number][]; hasScore: boolean; final: boolean;
 }) {
   const { c } = useTheme();
