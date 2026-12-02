@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 import { CircleCheck } from 'lucide-react-native';
-import { SetsHeader, TeamLine } from './GiornataMini';
 import { MatchTeam, MvpLine } from './MatchRow';
 import { Txt } from './Txt';
 import { US } from '@/constants';
@@ -10,7 +9,7 @@ import type { Match, MatchMvp } from '@/types';
 
 /**
  * Prima pagina della card "Partita conclusa" in home: "Partita conclusa" in testa (senza sfondo), stemmi con il risultato,
- * i set a tabellone come nella seconda pagina (solo numeri) e l'MVP votata, separati da una linea.
+ * i parziali su una riga e l'MVP votata, separati da una linea.
  */
 export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchMvp | null }) {
   const { c } = useTheme();
@@ -53,11 +52,16 @@ export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchM
       {sets.length > 0 && hasScore ? (
         <>
           <Divider />
-          {/* solo numeri, al centro: casa sopra, ospite sotto, come gli stemmi qui sopra */}
-          <View accessible accessibilityLabel={`Parziali: ${sets.map((s) => `${s[0]}-${s[1]}`).join(', ')}`} style={{ gap: 6, alignSelf: 'center' }}>
-            <SetsHeader bare />
-            <TeamLine bare name={homeName} won={homeSets} lost={awaySets} sets={sets} hasScore final />
-            <TeamLine bare name={awayName} won={awaySets} lost={homeSets} sets={sets.map(([a, b]) => [b, a] as [number, number])} hasScore final />
+          {/* parziali su una riga (casa–ospite), in grassetto il punteggio più alto di ogni set */}
+          <View accessible accessibilityLabel={`Parziali: ${sets.map((x) => `${x[0]}-${x[1]}`).join(', ')}`}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: space.md, rowGap: space.xs }}>
+            {sets.map(([h, a], i) => (
+              <View key={i} style={{ flexDirection: 'row' }}>
+                <Txt w={h > a ? 800 : 500} size={14} tnum color={h > a ? c.text : 'muted'}>{h}</Txt>
+                <Txt w={500} size={14} color="muted">-</Txt>
+                <Txt w={a > h ? 800 : 500} size={14} tnum color={a > h ? c.text : 'muted'}>{a}</Txt>
+              </View>
+            ))}
           </View>
         </>
       ) : null}
