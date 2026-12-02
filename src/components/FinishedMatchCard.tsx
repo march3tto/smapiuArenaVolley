@@ -1,5 +1,7 @@
 import { View } from 'react-native';
 import { CircleCheck } from 'lucide-react-native';
+import { AnimatedNumber } from './AnimatedNumber';
+import { SetsHeader, TeamLine } from './GiornataMini';
 import { MatchTeam } from './MatchRow';
 import { Txt } from './Txt';
 import { US } from '@/constants';
@@ -9,7 +11,7 @@ import type { Match } from '@/types';
 
 /**
  * Prima pagina della card "Partita conclusa" in home: "Partita conclusa" in testa (senza sfondo), stemmi con il risultato,
- * i parziali su una riga (l'MVP ha la sua pagina, MvpPage).
+ * il tabellone dei set come nelle altre partite (l'MVP ha la sua pagina, MvpPage).
  */
 export function FinishedMatchCard({ match: m }: { match: Match }) {
   const { c } = useTheme();
@@ -45,7 +47,12 @@ export function FinishedMatchCard({ match: m }: { match: Match }) {
         <View style={{ minWidth: 72, alignItems: 'center' }}>
           {hasScore ? (
             <>
-              <Txt w={800} size={22} tnum style={{ letterSpacing: 0.5 }}>{homeSets} – {awaySets}</Txt>
+              {/* set vinti con lo stesso carattere e misura dei punti del set in corso nella card della diretta */}
+              <View accessible accessibilityLabel={`${homeSets} a ${awaySets}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <AnimatedNumber value={homeSets ?? 0} size={44} />
+                <Txt w={800} size={36}>-</Txt>
+                <AnimatedNumber value={awaySets ?? 0} size={44} />
+              </View>
               <View style={{ marginTop: space.xs, paddingHorizontal: space.sm, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: won ? 'rgba(61,220,151,0.18)' : 'rgba(255,122,136,0.18)' }}>
                 <Txt w={800} size={11} color={won ? 'ok' : 'danger'}>{won ? 'Vinta' : 'Persa'}</Txt>
               </View>
@@ -57,16 +64,11 @@ export function FinishedMatchCard({ match: m }: { match: Match }) {
 
       {sets.length > 0 && hasScore ? (
         <>
-          {/* parziali su una riga (casa–ospite), in grassetto il punteggio più alto di ogni set */}
-          <View accessible accessibilityLabel={`Parziali: ${sets.map((x) => `${x[0]}-${x[1]}`).join(', ')}`}
-            style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: space.md, rowGap: space.xs }}>
-            {sets.map(([h, a], i) => (
-              <View key={i} style={{ flexDirection: 'row' }}>
-                <Txt w={h > a ? 800 : 500} size={14} tnum color={h > a ? c.text : 'muted'}>{h}</Txt>
-                <Txt w={500} size={14} color="muted">-</Txt>
-                <Txt w={a > h ? 800 : 500} size={14} tnum color={a > h ? c.text : 'muted'}>{a}</Txt>
-              </View>
-            ))}
+          {/* tabellone dei set come nelle pagine delle altre partite: stemma, nome, set vinti e parziali */}
+          <View accessible accessibilityLabel={`Parziali: ${sets.map((x) => `${x[0]}-${x[1]}`).join(', ')}`} style={{ gap: 6 }}>
+            <SetsHeader />
+            <TeamLine name={homeName} logo={homeLogo} won={homeSets} lost={awaySets} sets={sets} hasScore final />
+            <TeamLine name={awayName} logo={awayLogo} won={awaySets} lost={homeSets} sets={sets.map(([x, y]) => [y, x] as [number, number])} hasScore final />
           </View>
         </>
       ) : null}
