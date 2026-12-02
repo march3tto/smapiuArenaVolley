@@ -21,6 +21,7 @@ import { space } from '@/theme/colors';
 import { LiveLogos } from './LiveLogos';
 import { GiornataMini, useAltrePartite } from './GiornataMini';
 import { FinishedMatchCard } from './FinishedMatchCard';
+import { MvpPage } from './MvpPage';
 import { useMatchMvp } from '@/hooks/useMatchMvp';
 
 /**
@@ -60,32 +61,32 @@ export function LiveCard() {
   const mvpSheet = <MvpSheet open={mvpOpen} onClose={() => setMvpOpen(false)} match={m} awayMatch={!home} events={live.events} set={live.set} finished={concluded || live.finished} teams={mvpTeams} />;
 
   if (concluded) {
+    // pagine del carosello: 1ª la partita ("Partita conclusa", risultato, parziali); 2ª l'MVP votata, se c'è;
+    // poi (solo partite di campionato) le altre gare della giornata, una pagina per giorno (in attesa, errore o nessuna
+    // gara: una pagina sola che lo dice). Le pagine hanno la stessa altezza; non si toccano.
+    const pages = [
+      <FinishedMatchCard key="partita" match={m} />,
+      ...(mvp ? [<MvpPage key="mvp" match={m} mvp={mvp} />] : []),
+      ...(m.giornata == null ? []
+        : altre.days?.length ? altre.days.map((d) => <GiornataMini key={d.day} day={d} />)
+        : [<GiornataMini key="altre" day={altre.days ? undefined : null} error={altre.error} />]),
+    ];
     return (
-      <>
-        <View style={{ gap: space.sm }}>
-          {/* 1ª pagina: "Partita conclusa", risultato, parziali e MVP votata (FinishedMatchCard); non si tocca.
-              Dalla 2ª (solo partite di campionato): le altre gare della giornata, una pagina per giorno (in attesa, errore o
-              nessuna gara: una pagina sola che lo dice). Le pagine hanno la stessa altezza. */}
-          {m.giornata != null ? (
+      <View style={{ gap: space.sm }}>
+        {pages.length > 1 ? (
+          <>
             <View onLayout={(e) => setPageW(e.nativeEvent.layout.width)}>
               {pageW ? (
                 <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
                   onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}>
-                  <View style={{ width: pageW }}><FinishedMatchCard match={m} mvp={mvp} /></View>
-                  {altre.days?.length ? altre.days.map((d) => (
-                    <View key={d.day} style={{ width: pageW }}><GiornataMini day={d} /></View>
-                  )) : (
-                    <View style={{ width: pageW }}><GiornataMini day={altre.days ? undefined : null} error={altre.error} /></View>
-                  )}
+                  {pages.map((p) => <View key={p.key} style={{ width: pageW }}>{p}</View>)}
                 </ScrollView>
               ) : null}
             </View>
-          ) : (
-            <FinishedMatchCard match={m} mvp={mvp} />
-          )}
-          {m.giornata != null ? <PageDots count={1 + Math.max(1, altre.days?.length ?? 0)} active={page} /> : null}
-        </View>
-      </>
+            <PageDots count={pages.length} active={page} />
+          </>
+        ) : pages[0]}
+      </View>
     );
   }
   // la cronaca è dalla più recente

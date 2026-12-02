@@ -1,18 +1,17 @@
 import { View } from 'react-native';
 import { CircleCheck } from 'lucide-react-native';
-import { FireworksIcon } from './FireworksIcon';
 import { MatchTeam } from './MatchRow';
 import { Txt } from './Txt';
 import { US } from '@/constants';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
-import type { Match, MatchMvp } from '@/types';
+import type { Match } from '@/types';
 
 /**
  * Prima pagina della card "Partita conclusa" in home: "Partita conclusa" in testa (senza sfondo), stemmi con il risultato,
- * i parziali su una riga e, sotto una linea, l'MVP votata.
+ * i parziali su una riga (l'MVP ha la sua pagina, MvpPage).
  */
-export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchMvp | null }) {
+export function FinishedMatchCard({ match: m }: { match: Match }) {
   const { c } = useTheme();
   const homeIsUs = m.homeAway === 'casa';
   const homeName = homeIsUs ? m.usName ?? US : m.opponent;
@@ -72,38 +71,6 @@ export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchM
         </>
       ) : null}
 
-      {mvp ? (
-        <>
-          <Divider />
-          <MvpBlock mvp={mvp} team={(side) => ((side === 'us') === homeIsUs ? homeName : awayName)} />
-        </>
-      ) : null}
     </View>
   );
-}
-
-/** MVP votata: titolo come "Partita conclusa" con i fuochi d'artificio multicolore a sinistra, poi nome e numero, squadra e sotto i voti, tutto al centro */
-function MvpBlock({ mvp, team }: { mvp: MatchMvp; team: (side: 'us' | 'opp') => string }) {
-  const shared = mvp.players.length > 1;
-  const names = mvp.players.map((p) => `${p.name}${p.number != null ? ` #${p.number}` : ''}`).join(' · ');
-  const teams = [...new Set(mvp.players.map((p) => team(p.side)))].join(' · ');
-  const votes = `${mvp.votes}/${mvp.total} ${mvp.total === 1 ? 'voto' : 'voti'}${shared ? ' ciascuna' : ''}`;
-  return (
-    <View accessible accessibilityLabel={`${shared ? 'MVP condivisa' : 'MVP del match'}: ${mvp.players.map((p) => `${p.name}, ${team(p.side)}`).join('; ')}, ${votes}`}
-      style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.xs }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
-        <FireworksIcon size={16} />
-        <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>{shared ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
-      </View>
-      <Txt w={800} size={19.5} display={false} center numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ marginTop: space.xs }}>{names}</Txt>
-      <Txt w={600} size={13} color="muted" center numberOfLines={1}>{teams}</Txt>
-      <Txt w={700} size={13} center tnum>{votes}</Txt>
-    </View>
-  );
-}
-
-/** Linea sottile tra i parziali e l'MVP */
-function Divider() {
-  const { c } = useTheme();
-  return <View style={{ height: 1, backgroundColor: c.line }} />;
 }
