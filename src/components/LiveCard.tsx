@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AnimatedNumber } from './AnimatedNumber';
 import { Button } from './Button';
@@ -12,13 +12,14 @@ import { MvpSheet } from './MvpSheet';
 import { Pressy } from './Pressy';
 import { TeamBadge } from './TeamBadge';
 import { Txt } from './Txt';
-import { US } from '@/constants';
+import { GIRONE, US } from '@/constants';
 import { useLiveLineup } from '@/store/LineupProvider';
 import { useLive } from '@/store/LiveProvider';
 import { usePlayer, useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import { LiveLogos } from './LiveLogos';
+import { GiornataMini } from './GiornataMini';
 import { MatchRow } from './MatchRow';
 import { CircleCheck } from 'lucide-react-native';
 import { useMatchMvp } from '@/hooks/useMatchMvp';
@@ -39,6 +40,9 @@ export function LiveCard() {
   const [mvpOpen, setMvpOpen] = useState(false);
   // Larghezza della colonna del punteggio: la riga "set vinti" la replica, così i numeri cadono sotto le squadre
   const [centerW, setCenterW] = useState(0);
+  // partita conclusa: carosello a pagine (nostra partita, altre gare della giornata) con i puntini sotto
+  const [pageW, setPageW] = useState(0);
+  const [page, setPage] = useState(0);
   const m = live.match;
   const concluded = m?.status === 'finished';
   const mvp = useMatchMvp(m, concluded);
@@ -65,8 +69,22 @@ export function LiveCard() {
             </View>
             <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{season}</Txt>
           </View>
-          {/* lo stesso contenuto dei Risultati in una card semplice (senza biglietto), con l'MVP votata; non si tocca */}
-          <MatchRow match={{ ...m, mvp }} ticket={false} />
+          {/* 1ª pagina: lo stesso contenuto dei Risultati in una card semplice (senza biglietto), con l'MVP votata; non si tocca.
+              2ª pagina (solo partite di campionato): le altre gare della giornata. Le pagine hanno la stessa altezza. */}
+          {m.giornata != null ? (
+            <View onLayout={(e) => setPageW(e.nativeEvent.layout.width)}>
+              {pageW ? (
+                <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
+                  onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}>
+                  <View style={{ width: pageW }}><MatchRow match={{ ...m, mvp }} ticket={false} /></View>
+                  <View style={{ width: pageW }}><GiornataMini giornata={m.giornata} girone={m.girone || GIRONE} /></View>
+                </ScrollView>
+              ) : null}
+            </View>
+          ) : (
+            <MatchRow match={{ ...m, mvp }} ticket={false} />
+          )}
+          {m.giornata != null ? <PageDots count={2} active={page} /> : null}
         </View>
       </>
     );
@@ -140,6 +158,18 @@ export function LiveCard() {
     </Pressy>
     {mvpSheet}
     </>
+  );
+}
+
+/** Puntini delle pagine sotto il carosello (stile Instagram): quello della pagina visibile pieno, gli altri attenuati */
+function PageDots({ count, active }: { count: number; active: number }) {
+  const { c } = useTheme();
+  return (
+    <View accessible accessibilityLabel={`Pagina ${active + 1} di ${count}`} style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: i === active ? c.accent : c.muted, opacity: i === active ? 1 : 0.4 }} />
+      ))}
+    </View>
   );
 }
 
