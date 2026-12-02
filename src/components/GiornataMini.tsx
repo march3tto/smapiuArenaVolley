@@ -47,11 +47,13 @@ export function GiornataMini({ day, error }: { day?: GiornoGare | null; error?: 
   // bordo giallo come la card della diretta
   return (
     <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
-      <SetsHeader title="Le altre partite" />
+      {/* titolo con il giorno delle gare, sotto l'intestazione delle colonne dei set */}
+      <View style={{ gap: space.sm }}>
+        <Txt w={600} size={13} color="muted" numberOfLines={1}>Le altre partite{day ? ` · ${day.day}` : ''}</Txt>
+        {day ? <SetsHeader /> : null}
+      </View>
       {day ? (
         <View style={{ gap: space.md }}>
-          {/* giorno delle gare: quelle non ancora giocate mostrano poi l'orario */}
-          <Txt w={700} size={11} color="muted" style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>{day.day}</Txt>
           {day.list.map((g) => <Game key={g.id} g={g} />)}
         </View>
       ) : error ? (
