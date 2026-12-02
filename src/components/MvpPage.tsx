@@ -7,8 +7,8 @@ import { space } from '@/theme/colors';
 import type { Match, MatchMvp } from '@/types';
 
 /**
- * Pagina MVP della card "Partita conclusa" in home (seconda del carosello): titolo come "Partita conclusa" con i fuochi
- * d'artificio, al centro della pagina l'icona grande, nome e numero, squadra e voti.
+ * Pagina MVP della card "Partita conclusa" in home (seconda del carosello): titolo come "Partita conclusa", al centro
+ * della pagina nome e numero, squadra, voti e sotto i fuochi d'artificio grandi.
  */
 export function MvpPage({ match: m, mvp }: { match: Match; mvp: MatchMvp }) {
   const { c } = useTheme();
@@ -27,17 +27,14 @@ export function MvpPage({ match: m, mvp }: { match: Match; mvp: MatchMvp }) {
   return (
     <View accessible accessibilityLabel={`${title}: ${mvp.players.map((p) => `${p.name}, ${team(p.side)}`).join('; ')}, ${votes}`}
       style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
-        <FireworksIcon size={16} />
-        <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>{title}</Txt>
-      </View>
+      <Txt w={800} size={12} center style={{ letterSpacing: 0.6 }}>{title}</Txt>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
-        <FireworksIcon size={56} />
         <Txt w={800} size={22} display={false} center numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{names}</Txt>
         <Txt w={600} size={14} color="muted" center numberOfLines={1}>{teams}</Txt>
         <View style={{ marginTop: space.xs, paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: 999, backgroundColor: 'rgba(255,213,3,0.14)' }}>
           <Txt w={800} size={14} color="accent" tnum>{votes}</Txt>
         </View>
+        <FireworksIcon size={56} />
       </View>
     </View>
   );
