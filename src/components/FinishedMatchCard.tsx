@@ -11,7 +11,7 @@ import type { Match } from '@/types';
 
 /**
  * Prima pagina della card "Partita conclusa" in home: "Partita conclusa" in testa (senza sfondo), stemmi con il risultato,
- * il tabellone dei set come nelle altre partite (l'MVP ha la sua pagina, MvpPage).
+ * il tabellone dei parziali (l'MVP ha la sua pagina, MvpPage).
  */
 export function FinishedMatchCard({ match: m }: { match: Match }) {
   const { c } = useTheme();
@@ -64,11 +64,11 @@ export function FinishedMatchCard({ match: m }: { match: Match }) {
 
       {sets.length > 0 && hasScore ? (
         <>
-          {/* tabellone dei set come nelle pagine delle altre partite: stemma, nome, set vinti e parziali */}
-          <View accessible accessibilityLabel={`Parziali: ${sets.map((x) => `${x[0]}-${x[1]}`).join(', ')}`} style={{ gap: 6 }}>
-            <SetsHeader />
-            <TeamLine name={homeName} logo={homeLogo} won={homeSets} lost={awaySets} sets={sets} hasScore final />
-            <TeamLine name={awayName} logo={awayLogo} won={awaySets} lost={homeSets} sets={sets.map(([x, y]) => [y, x] as [number, number])} hasScore final />
+          {/* tabellone dei set come nelle altre partite, solo parziali (squadre e set vinti sono sopra), al centro: casa sopra */}
+          <View accessible accessibilityLabel={`Parziali: ${sets.map((x) => `${x[0]}-${x[1]}`).join(', ')}`} style={{ gap: 6, alignSelf: 'center' }}>
+            <SetsHeader bare noWon />
+            <TeamLine bare noWon name={homeName} won={homeSets} lost={awaySets} sets={sets} hasScore final />
+            <TeamLine bare noWon name={awayName} won={awaySets} lost={homeSets} sets={sets.map(([x, y]) => [y, x] as [number, number])} hasScore final />
           </View>
         </>
       ) : null}
