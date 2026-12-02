@@ -89,7 +89,7 @@ function MvpBlock({ mvp, team }: { mvp: MatchMvp; team: (side: 'us' | 'opp') => 
         <FireworksIcon size={16} />
         <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>{shared ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
       </View>
-      <Txt w={800} size={17} display={false} center numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ marginTop: space.xs }}>{names}</Txt>
+      <Txt w={800} size={19.5} display={false} center numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ marginTop: space.xs }}>{names}</Txt>
       <Txt w={600} size={13} color="muted" center numberOfLines={1}>{teams}</Txt>
       <Txt w={700} size={13} center tnum>{votes}</Txt>
     </View>
