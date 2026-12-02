@@ -29,12 +29,12 @@ export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchM
   const sets = (m.sets ?? []).map((s) => (homeIsUs ? [s.our, s.opp] : [s.opp, s.our]) as [number, number]);
 
   const campionato = m.competition?.name || m.season || null;
-  const header = [m.giornata != null ? `${m.giornata}ª giornata` : null, campionato].filter(Boolean).join(' · ');
+  const header = [campionato, m.giornata != null ? `${m.giornata}ª giornata` : null].filter(Boolean).join(' · ');
 
   // bordo giallo come la card della diretta
   return (
     <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
-      {/* intestazione: stato partita · giornata · campionato */}
+      {/* intestazione: stato partita · campionato · giornata */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
         <CircleCheck size={13} color={c.ok} strokeWidth={2.5} />
         <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>PARTITA CONCLUSA</Txt>

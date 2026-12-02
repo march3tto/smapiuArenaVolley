@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { TeamBadge } from './TeamBadge';
 import { Txt } from './Txt';
 import { fetchGiornata } from '@/lib/api';
-import { timeOf } from '@/lib/format';
+import { longDate, timeOf } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import type { LeagueGame } from '@/types';
@@ -16,7 +16,7 @@ const WON_W = 20;
 /**
  * Le altre gare della giornata (senza la nostra), come un tabellone: due righe per gara, una per squadra, con stemma,
  * nome intero (va a capo se lungo), set vinti e parziali; in evidenza la vincente e il punteggio più alto di ogni set.
- * Seconda pagina della card "Partita conclusa" in home.
+ * Gare per giorno, in ordine di data e ora. Seconda pagina della card "Partita conclusa" in home.
  */
 export function GiornataMini({ giornata, girone }: { giornata: number; girone: string }) {
   const { c } = useTheme();
@@ -37,16 +37,34 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
   // bordo giallo come la card della diretta
   return (
     <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
-      <SetsHeader title={`${giornata}ª giornata · le altre partite`} />
+      <SetsHeader title="Le altre partite" />
       {games == null ? (
         error ? <Txt size={12.5} color="muted" center>Risultati non disponibili al momento.</Txt> : <ActivityIndicator color={c.accent} style={{ marginTop: space.md }} />
       ) : games.length ? (
-        games.map((g) => <Game key={g.id} g={g} />)
+        byDay(games).map(({ day, list }) => (
+          <View key={day} style={{ gap: space.md }}>
+            {/* giorno della gara: le gare non ancora giocate mostrano poi l'orario */}
+            <Txt w={700} size={11} color="muted" style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>{day}</Txt>
+            {list.map((g) => <Game key={g.id} g={g} />)}
+          </View>
+        ))
       ) : (
         <Txt size={12.5} color="muted" center>Nessun&apos;altra partita in questa giornata.</Txt>
       )}
     </View>
   );
+}
+
+/** Gare in ordine di data e ora, raggruppate per giorno (es. "sabato 28 novembre") */
+function byDay(games: LeagueGame[]): { day: string; list: LeagueGame[] }[] {
+  const out: { day: string; list: LeagueGame[] }[] = [];
+  for (const g of [...games].sort((a, b) => Date.parse(a.date) - Date.parse(b.date))) {
+    const day = longDate(g.date);
+    const last = out[out.length - 1];
+    if (last?.day === day) last.list.push(g);
+    else out.push({ day, list: [g] });
+  }
+  return out;
 }
 
 /** Intestazione del tabellone: titolo a sinistra, sopra le colonne "SET" (set vinti) e numeri dei parziali */
