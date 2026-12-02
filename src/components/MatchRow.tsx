@@ -22,10 +22,12 @@ interface Props {
   onPress?: () => void;
   /** false: card semplice, senza matrice, perforazione e tacche del biglietto (es. partita conclusa in home) */
   ticket?: boolean;
+  /** false: senza la riga casa/trasferta con la sede (es. partita conclusa in home) */
+  venue?: boolean;
 }
 
 /** Riga partita: giornata e andata/ritorno in verticale a sinistra (se presente), data e ora centrate, stemmi, risultato, parziali e MVP votata */
-export function MatchRow({ match: m, liveSets, onPress, ticket = true }: Props) {
+export function MatchRow({ match: m, liveSets, onPress, ticket = true, venue = true }: Props) {
   const { c } = useTheme();
   const homeIsUs = m.homeAway === 'casa';
   const homeName = homeIsUs ? US : m.opponent;
@@ -88,10 +90,12 @@ export function MatchRow({ match: m, liveSets, onPress, ticket = true }: Props) 
         </View>
 
         <View style={{ alignItems: 'center', gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-            {homeIsUs ? <House size={12} color={c.accent} fill={c.accent} accessibilityLabel="In casa" /> : <Bus size={12} color={c.accent} accessibilityLabel="In trasferta" />}
-            <Txt size={12.5} color="muted">{m.venue}</Txt>
-          </View>
+          {venue ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              {homeIsUs ? <House size={12} color={c.accent} fill={c.accent} accessibilityLabel="In casa" /> : <Bus size={12} color={c.accent} accessibilityLabel="In trasferta" />}
+              <Txt size={12.5} color="muted">{m.venue}</Txt>
+            </View>
+          ) : null}
           {m.sets && m.sets.length && played ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs }}>
               {m.sets.map((s, i) => {

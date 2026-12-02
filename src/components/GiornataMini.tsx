@@ -8,8 +8,14 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import type { LeagueGame } from '@/types';
 
+/** Colonne dei parziali: sempre cinque, così i set restano allineati fra tutte le gare */
+const SETS = [1, 2, 3, 4, 5];
+const SET_W = 22;
+const WON_W = 20;
+
 /**
- * Le altre gare della giornata (senza la nostra), una riga ciascuna: casa, risultato in set, ospite.
+ * Le altre gare della giornata (senza la nostra), come un tabellone: due righe per gara, una per squadra, con stemma,
+ * nome intero (va a capo se lungo), set vinti e parziali; in evidenza la vincente e il punteggio più alto di ogni set.
  * Seconda pagina della card "Partita conclusa" in home.
  */
 export function GiornataMini({ giornata, girone }: { giornata: number; girone: string }) {
@@ -29,14 +35,19 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
   }, [giornata, girone]);
 
   return (
-    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, padding: space.md, gap: space.sm }}>
-      <Txt w={600} size={13} color="muted" center>{giornata}ª giornata · le altre partite</Txt>
+    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, padding: space.md, gap: space.md }}>
+      {/* intestazione: titolo a sinistra, sopra le colonne "SET" e numeri dei parziali */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Txt w={600} size={13} color="muted" style={{ flex: 1 }}>{giornata}ª giornata · le altre partite</Txt>
+        <Txt w={700} size={10} color="muted" center style={{ width: WON_W, letterSpacing: 0.4 }}>SET</Txt>
+        <View style={{ flexDirection: 'row', gap: 2 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {SETS.map((n) => <Txt key={n} w={600} size={10} color="muted" center style={{ width: SET_W }}>{n}</Txt>)}
+        </View>
+      </View>
       {games == null ? (
         error ? <Txt size={12.5} color="muted" center>Risultati non disponibili al momento.</Txt> : <ActivityIndicator color={c.accent} style={{ marginTop: space.md }} />
       ) : games.length ? (
-        <View style={{ gap: space.sm }}>
-          {games.map((g) => <Row key={g.id} g={g} />)}
-        </View>
+        games.map((g) => <Game key={g.id} g={g} />)
       ) : (
         <Txt size={12.5} color="muted" center>Nessun&apos;altra partita in questa giornata.</Txt>
       )}
@@ -44,30 +55,45 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
   );
 }
 
-function Row({ g }: { g: LeagueGame }) {
+function Game({ g }: { g: LeagueGame }) {
   const { c } = useTheme();
   const played = g.status === 'finished';
   const playing = g.status === 'live';
   const hasScore = (played || playing) && g.homeSets != null && g.awaySets != null;
-  const homeWon = played && hasScore && g.homeSets! > g.awaySets!;
-  const awayWon = played && hasScore && g.awaySets! > g.homeSets!;
-  const label = `${g.home} ${hasScore ? `${g.homeSets} a ${g.awaySets}` : 'contro'} ${g.away}${playing ? ', in corso' : g.status === 'postponed' ? ', rinviata' : ''}`;
+  const sets = hasScore ? g.sets ?? [] : [];
+  const note = playing ? 'in corso' : g.status === 'postponed' ? 'rinviata' : !hasScore ? timeOf(g.date) : null;
+  const label = `${g.home} ${hasScore ? `${g.homeSets} a ${g.awaySets}` : 'contro'} ${g.away}`
+    + (sets.length ? `, parziali ${sets.map((s) => `${s.home}-${s.away}`).join(', ')}` : '') + (note ? `, ${note}` : '');
   return (
-    <View accessible accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: space.xs }}>
-        <Txt w={homeWon ? 800 : 600} size={12} numberOfLines={1} style={{ flexShrink: 1, textAlign: 'right' }}>{g.home}</Txt>
-        <TeamBadge name={g.home} logo={g.homeLogo} size={22} />
-      </View>
-      <View style={{ minWidth: 52, alignItems: 'center' }}>
-        {hasScore ? (
-          <Txt w={800} size={14} tnum color={playing ? c.live : undefined}>{g.homeSets} – {g.awaySets}</Txt>
-        ) : (
-          <Txt w={600} size={12} color="muted" tnum>{g.status === 'postponed' ? 'rinv.' : timeOf(g.date)}</Txt>
-        )}
-      </View>
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <TeamBadge name={g.away} logo={g.awayLogo} size={22} />
-        <Txt w={awayWon ? 800 : 600} size={12} numberOfLines={1} style={{ flexShrink: 1 }}>{g.away}</Txt>
+    <View accessible accessibilityLabel={label} style={{ gap: 6, paddingTop: space.md, borderTopWidth: 1, borderTopColor: c.line }}>
+      <TeamLine name={g.home} logo={g.homeLogo} won={g.homeSets} lost={g.awaySets} sets={sets.map((s) => [s.home, s.away])} hasScore={hasScore} final={played} />
+      <TeamLine name={g.away} logo={g.awayLogo} won={g.awaySets} lost={g.homeSets} sets={sets.map((s) => [s.away, s.home])} hasScore={hasScore} final={played} />
+      {note ? <Txt size={11} color={playing ? 'live' : 'muted'} style={{ paddingLeft: 22 + space.sm }}>{note}</Txt> : null}
+    </View>
+  );
+}
+
+/** Riga di una squadra: stemma, nome intero, set vinti e i parziali (suo punteggio per set) */
+function TeamLine({ name, logo, won, lost, sets, hasScore, final }: {
+  name: string; logo?: LeagueGame['homeLogo']; won?: number | null; lost?: number | null; sets: [number, number][]; hasScore: boolean; final: boolean;
+}) {
+  const { c } = useTheme();
+  // a partita finita la perdente si attenua; in corso nessuna
+  const winner = final && hasScore && (won ?? 0) > (lost ?? 0);
+  const dim = final && hasScore && !winner;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <TeamBadge name={name} logo={logo} size={22} />
+      <Txt w={winner ? 800 : 600} size={12.5} color={dim ? 'muted' : undefined} style={{ flex: 1, minWidth: 0 }}>{name}</Txt>
+      <Txt w={800} display size={17} center tnum color={dim ? 'muted' : undefined} style={{ width: WON_W }}>{hasScore ? won : ''}</Txt>
+      <View style={{ flexDirection: 'row', gap: 2 }}>
+        {SETS.map((n, i) => {
+          const s = sets[i];
+          const best = !!s && s[0] > s[1];
+          return (
+            <Txt key={n} w={best ? 800 : 500} size={12} center tnum color={best ? c.text : 'muted'} style={{ width: SET_W }}>{s ? s[0] : ''}</Txt>
+          );
+        })}
       </View>
     </View>
   );

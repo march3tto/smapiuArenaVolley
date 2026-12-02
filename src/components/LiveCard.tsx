@@ -76,13 +76,13 @@ export function LiveCard() {
               {pageW ? (
                 <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
                   onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}>
-                  <View style={{ width: pageW }}><MatchRow match={{ ...m, mvp }} ticket={false} /></View>
+                  <View style={{ width: pageW }}><MatchRow match={{ ...m, mvp }} ticket={false} venue={false} /></View>
                   <View style={{ width: pageW }}><GiornataMini giornata={m.giornata} girone={m.girone || GIRONE} /></View>
                 </ScrollView>
               ) : null}
             </View>
           ) : (
-            <MatchRow match={{ ...m, mvp }} ticket={false} />
+            <MatchRow match={{ ...m, mvp }} ticket={false} venue={false} />
           )}
           {m.giornata != null ? <PageDots count={2} active={page} /> : null}
         </View>
