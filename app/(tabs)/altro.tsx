@@ -59,16 +59,19 @@ export default function Altro() {
         <Group title="Sostenitori e media">
           <View style={{ flexDirection: 'row', gap: space.md }}>
             {MEDIA.map((k) => {
-              const { title } = INFO[k];
+              const { title, subtitle } = INFO[k];
               const on = mediaOpen === k;
               return (
                 <Pressy key={k} onPress={() => toggle(k)} scaleTo={0.97} accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={title} style={{ flex: 1 }}>
                   <Card style={{ gap: space.xs, overflow: 'hidden', borderColor: on ? palette.gold : c.line, borderWidth: on ? 1.5 : 1 }}>
                     {k === 'sponsor' && logos.length ? <SponsorLogos list={logos} /> : null}
+                    {/* senza icona né sottotitolo, ma con le misure di prima: spazio dell'icona sopra, del sottotitolo sotto */}
+                    <View style={{ height: 46, marginBottom: space.sm }} />
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
                       <Txt w={700} size={16} style={{ flex: 1 }}>{title}</Txt>
                       <ChevronDown size={17} color={on ? c.accent : c.muted} style={{ transform: [{ rotate: on ? '180deg' : '0deg' }] }} />
                     </View>
+                    <Txt size={13} style={{ opacity: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{subtitle}</Txt>
                   </Card>
                 </Pressy>
               );
