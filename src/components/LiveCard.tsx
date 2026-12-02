@@ -57,7 +57,8 @@ export function LiveCard() {
   const mvpTeams: MvpTeam[] = [{ t: left, side: home ? 'us' : 'opp' } as const, { t: right, side: home ? 'opp' : 'us' } as const]
     .map(({ t, side }) => ({ side, name: t.name, logo: t.logo, players: side === 'us' ? lineup.us : lineup.opp }));
 
-  const season = m.season || m.competition?.name || 'Campionato';
+  // intestazione: campionato · giornata (come nella card "Partita conclusa")
+  const header = [m.competition?.name || m.season || null, m.giornata != null ? `${m.giornata}ª giornata` : null].filter(Boolean).join(' · ');
   const mvpSheet = <MvpSheet open={mvpOpen} onClose={() => setMvpOpen(false)} match={m} awayMatch={!home} events={live.events} set={live.set} finished={concluded || live.finished} teams={mvpTeams} />;
 
   if (concluded) {
@@ -98,12 +99,11 @@ export function LiveCard() {
       <View
         style={{ backgroundColor: c.card, borderRadius: 22, padding: space.md, gap: space.md, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)' }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: 8, backgroundColor: c.live }}>
-            <LiveSignal size={13} color="#FFFFFF" />
-            <Txt w={800} size={12} color="#FFFFFF" style={{ letterSpacing: 0.6 }}>LIVE</Txt>
-          </View>
-          <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>{season}</Txt>
+        {/* intestazione come nella card "Partita conclusa": stato · campionato · giornata, senza sfondo */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
+          <LiveSignal size={13} color={c.live} />
+          <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>LIVE</Txt>
+          {header ? <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>· {header}</Txt> : null}
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
