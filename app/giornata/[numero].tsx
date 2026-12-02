@@ -8,6 +8,7 @@ import { Card } from '@/components/Card';
 import { HiddenScore } from '@/components/HiddenScore';
 import { IconButton } from '@/components/IconButton';
 import { LiveDot } from '@/components/LiveDot';
+import { MvpLine } from '@/components/MvpLine';
 import { Pressy } from '@/components/Pressy';
 import { TeamBadge } from '@/components/TeamBadge';
 import { Txt } from '@/components/Txt';
@@ -15,9 +16,10 @@ import { GIRONE } from '@/constants';
 import { fetchGiornata, fetchGiornateGirone } from '@/lib/api';
 import { longDate, timeOf } from '@/lib/format';
 import { setWinner } from '@/lib/volley';
+import { useData } from '@/store/DataProvider';
 import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
-import type { LeagueGame } from '@/types';
+import type { LeagueGame, Match } from '@/types';
 import { space } from '@/theme/colors';
 
 /** Altezza della barra con freccia e titolo */
@@ -130,6 +132,8 @@ function GiornataPage({ numero, girone }: { numero: number; girone: string }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  // nostre partite (con l'MVP votata, per quelle in casa concluse)
+  const { matches } = useData();
   const [games, setGames] = useState<LeagueGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -169,7 +173,8 @@ function GiornataPage({ numero, girone }: { numero: number; girone: string }) {
           <Fragment key={g.id}>
             {/* linea tra la nostra partita (in cima) e le altre */}
             {i > 0 && all[i - 1].matchId != null && g.matchId == null ? <View style={{ height: 1, backgroundColor: c.line, marginVertical: space.xs }} /> : null}
-            <GameRow game={g} onPress={g.matchId && g.status === 'live' ? () => router.push('/live') : undefined} />
+            <GameRow game={g} match={g.matchId ? matches.find((m) => m.id === g.matchId) : undefined}
+              onPress={g.matchId && g.status === 'live' ? () => router.push('/live') : undefined} />
           </Fragment>
         ))
       ) : (
@@ -186,7 +191,8 @@ function GiornataPage({ numero, girone }: { numero: number; girone: string }) {
 const ordina = (gs: LeagueGame[]) =>
   [...gs].sort((a, b) => Number(b.matchId != null) - Number(a.matchId != null) || new Date(a.date).getTime() - new Date(b.date).getTime());
 
-function GameRow({ game: g, onPress }: { game: LeagueGame; onPress?: () => void }) {
+/** match: la nostra partita corrispondente (se è nostra), da cui l'MVP votata */
+function GameRow({ game: g, match, onPress }: { game: LeagueGame; match?: Match; onPress?: () => void }) {
   const { c } = useTheme();
   const ours = g.matchId != null;
   // diretta (bordo rosso e pallino) solo per le nostre partite: le altre in corso mostrano solo il parziale
@@ -245,6 +251,9 @@ function GameRow({ game: g, onPress }: { game: LeagueGame; onPress?: () => void 
             );
           })}
         </View>
+      ) : null}
+      {played && match?.mvp ? (
+        <MvpLine mvp={match.mvp} homeName={g.home} awayName={g.away} homeIsUs={match.homeAway === 'casa'} />
       ) : null}
     </Pressy>
   );
