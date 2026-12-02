@@ -34,8 +34,9 @@ export function GiornataMini({ giornata, girone }: { giornata: number; girone: s
     };
   }, [giornata, girone]);
 
+  // bordo giallo come la card della diretta
   return (
-    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, padding: space.md, gap: space.md }}>
+    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
       <SetsHeader title={`${giornata}ª giornata · le altre partite`} />
       {games == null ? (
         error ? <Txt size={12.5} color="muted" center>Risultati non disponibili al momento.</Txt> : <ActivityIndicator color={c.accent} style={{ marginTop: space.md }} />

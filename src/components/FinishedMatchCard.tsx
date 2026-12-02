@@ -28,11 +28,17 @@ export function FinishedMatchCard({ match: m, mvp }: { match: Match; mvp: MatchM
   // parziali dal punto di vista della squadra di casa
   const sets = (m.sets ?? []).map((s) => (homeIsUs ? [s.our, s.opp] : [s.opp, s.our]) as [number, number]);
 
+  const campionato = m.competition?.name || m.season || null;
+  const header = [m.giornata != null ? `${m.giornata}ª giornata` : null, campionato].filter(Boolean).join(' · ');
+
+  // bordo giallo come la card della diretta
   return (
-    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, padding: space.md, gap: space.md }}>
+    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
+      {/* intestazione: stato partita · giornata · campionato */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
         <CircleCheck size={13} color={c.ok} strokeWidth={2.5} />
         <Txt w={800} size={12} style={{ letterSpacing: 0.6 }}>PARTITA CONCLUSA</Txt>
+        {header ? <Txt w={600} size={12.5} color="muted" numberOfLines={1} style={{ flexShrink: 1 }}>· {header}</Txt> : null}
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
