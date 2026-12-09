@@ -38,7 +38,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       ...(config.plugins ?? []),
-      // fotocamera e galleria (Android: permessi CAMERA e lettura immagini); niente microfono, si scattano solo foto
+      // fotocamera e galleria; niente microfono, si scattano solo foto.
+      // Android: la galleria usa il selettore di foto di sistema (nessun permesso). I permessi READ_MEDIA_* che il plugin
+      // aggiungerebbe sono bloccati in app.json (android.blockedPermissions) per le norme Google Play su foto e video.
       ['expo-image-picker', { cameraPermission: CAMERA_PERMISSION, photosPermission: PHOTOS_PERMISSION, microphonePermission: false }],
       // capability "Sign in with Apple" (entitlement iOS)
       'expo-apple-authentication',
