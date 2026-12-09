@@ -62,6 +62,7 @@
     "workbox-build": "^7.4.1"
   },
   "overrides": {
-    "react-native-worklets": "0.13.0"
+    "react-native-worklets": "0.13.0",
+    "react-native-reanimated": "4.7.1"
   }
 }
