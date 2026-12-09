@@ -1,0 +1,47 @@
+# Build Android su EAS, avviabile a mano da GitHub (anche dal telefono):
+# Actions → "Build Android (EAS)" → Run workflow.
+# Serve il secret di repository EXPO_TOKEN (token di accesso creato su expo.dev).
+# La build gira sui server Expo: questo job la avvia e termina subito (--no-wait);
+# lo stato e l'AAB da scaricare si trovano su expo.dev → progetto → Builds.
+name: Build Android (EAS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      profilo:
+        description: Profilo di eas.json
+        type: choice
+        default: production
+        options:
+          - production
+          - preview
+          - demo
+
+concurrency:
+  group: build-android
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Installa dipendenze
+        run: npm ci
+
+      - name: Avvia la build
+        run: eas build --platform android --profile ${{ inputs.profilo }} --non-interactive --no-wait
