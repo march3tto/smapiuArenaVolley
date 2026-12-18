@@ -150,6 +150,7 @@ export type Database = {
           creato_il: string
           federazione: string | null
           id: string
+          logo_chiaro_url: string | null
           logo_url: string | null
           nome: string
         }
@@ -157,6 +158,7 @@ export type Database = {
           creato_il?: string
           federazione?: string | null
           id?: string
+          logo_chiaro_url?: string | null
           logo_url?: string | null
           nome: string
         }
@@ -164,6 +166,7 @@ export type Database = {
           creato_il?: string
           federazione?: string | null
           id?: string
+          logo_chiaro_url?: string | null
           logo_url?: string | null
           nome?: string
         }
