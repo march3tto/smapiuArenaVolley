@@ -186,10 +186,10 @@ async function gameDay(id: string): Promise<Messaggio | null> {
   };
 }
 
-/** Voto MVP aperto: inizio del 3° set di una nostra partita in casa (in trasferta il voto non c'è) */
+/** Voto MVP aperto: inizio del 3° set di una nostra partita, in casa o in trasferta */
 async function votoMvp(id: string): Promise<Messaggio | null> {
   const { data: p } = await db.from('partite').select(PARTITA).eq('id', id).maybeSingle<Partita>();
-  if (!p || !p.nostra_partita || p.casa_trasferta !== 'casa' || p.stato !== 'live') return null;
+  if (!p || !p.nostra_partita || p.stato !== 'live') return null;
   const { count } = await db.from('set_partita').select('id', { count: 'exact', head: true }).eq('partita_id', p.id).eq('completato', true);
   if ((count ?? 0) < SET_VOTO_MVP - 1) return null;
   return {

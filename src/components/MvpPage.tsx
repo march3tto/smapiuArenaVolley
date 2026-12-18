@@ -21,7 +21,7 @@ export function MvpPage({ match: m, mvp }: { match: Match; mvp: MatchMvp }) {
   const teams = [...new Set(mvp.players.map((p) => team(p.side)))]
     .sort((a, b) => Number(b === (homeIsUs ? us : m.opponent)) - Number(a === (homeIsUs ? us : m.opponent))).join(' · ');
   const votes = `${mvp.votes}/${mvp.total} ${mvp.total === 1 ? 'voto' : 'voti'} in app${shared ? ', ciascuna' : ''}`;
-  const title = shared ? 'MVP CONDIVISA' : 'MVP DEL MATCH';
+  const title = shared ? 'MVP CONDIVISA' : 'MVP DEL PUBBLICO';
 
   // bordo giallo come la card della diretta
   return (

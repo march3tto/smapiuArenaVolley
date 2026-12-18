@@ -266,7 +266,7 @@ export default function Live() {
               )}
             </View>
           ) : panel === 'mvp' ? (
-            <MvpPanel key={m.id} match={m} awayMatch={!home} events={live.events} set={live.set} finished={live.finished}
+            <MvpPanel key={m.id} match={m} events={live.events} set={live.set} finished={live.finished}
               teams={[L, R].map((t) => ({ side: t.side, name: t.name, logo: t.logo, players: t.side === 'us' ? lineup.us : lineup.opp }))} />
           ) : (
             <StatsPanel events={live.events} names={{ us, opp: m.opponent }} logos={{ us: null, opp: m.opponentLogo }} totals={totals} home={home ? 'us' : 'opp'}

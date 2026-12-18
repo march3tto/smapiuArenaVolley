@@ -59,7 +59,7 @@ export function LiveCard() {
 
   // intestazione: campionato · giornata (come nella card "Partita conclusa")
   const header = [m.competition?.name || m.season || null, m.giornata != null ? `${m.giornata}ª giornata` : null].filter(Boolean).join(' · ');
-  const mvpSheet = <MvpSheet open={mvpOpen} onClose={() => setMvpOpen(false)} match={m} awayMatch={!home} events={live.events} set={live.set} finished={concluded || live.finished} teams={mvpTeams} />;
+  const mvpSheet = <MvpSheet open={mvpOpen} onClose={() => setMvpOpen(false)} match={m} events={live.events} set={live.set} finished={concluded || live.finished} teams={mvpTeams} />;
 
   if (concluded) {
     // pagine del carosello: 1ª la partita ("Partita conclusa", risultato, parziali); 2ª l'MVP votata, se c'è;

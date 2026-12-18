@@ -16,7 +16,7 @@ export function MvpLine({ mvp, homeName, awayName, homeIsUs }: { mvp: MatchMvp; 
       style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
       <FireworksIcon size={20} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Txt w={800} size={10.5} color="muted" style={{ letterSpacing: 0.6 }}>{mvp.players.length > 1 ? 'MVP CONDIVISA' : 'MVP DEL MATCH'}</Txt>
+        <Txt w={800} size={10.5} color="muted" style={{ letterSpacing: 0.6 }}>{mvp.players.length > 1 ? 'MVP CONDIVISA' : 'MVP DEL PUBBLICO'}</Txt>
         <Txt w={800} size={13} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{names}</Txt>
         <Txt size={11.5} color="muted" numberOfLines={1}>{teams}</Txt>
       </View>

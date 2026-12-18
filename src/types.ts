@@ -43,7 +43,7 @@ export interface Match {
   youtubeLiveId?: string | null;
   /** Quando la partita è diventata conclusa (partite.conclusa_il): la home la mostra, chiusa, per un'ora */
   finishedAt?: string | null;
-  /** MVP votata in app (solo partite in casa concluse con almeno un voto) */
+  /** MVP votata in app (solo partite concluse con almeno un voto) */
   mvp?: MatchMvp | null;
   /** Solo dati demo: la partita diventa "live" quando l'anteprima è attiva */
   demoLive?: boolean;

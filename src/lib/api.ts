@@ -374,8 +374,8 @@ export async function loadAll(): Promise<AppData> {
   // tabella facoltativa (migrazione 20261006_campionati): se manca si usa SERIE_A3 per le partite con girone
   const competitions = new Map(((campionati.data ?? []) as Row[]).map((r) => [str(r.id), mapCompetition(r)]));
   const matches = p.filter((r) => r.livello_squadra === 'prima_squadra').map((r) => mapMatch(r, competitions, seasons));
-  // MVP votata delle partite in casa concluse: se la lettura non riesce i risultati si mostrano lo stesso, senza MVP
-  const mvp = await fetchMatchMvps(matches.filter((m) => m.status === 'finished' && m.homeAway === 'casa').map((m) => m.id))
+  // MVP votata delle partite concluse: se la lettura non riesce i risultati si mostrano lo stesso, senza MVP
+  const mvp = await fetchMatchMvps(matches.filter((m) => m.status === 'finished').map((m) => m.id))
     .catch((e) => {
       console.warn('MVP delle partite non lette', e);
       return new Map<string, MatchMvp>();
@@ -1040,7 +1040,7 @@ export function subscribeMvpVotes(matchId: string, onCount: (playerId: string, v
 }
 
 /**
- * MVP votata delle partite indicate (migrazione 20261201000300_mvp_partita_conclusa): solo partite in casa concluse
+ * MVP votata delle partite indicate (funzione mvp_partite): solo partite concluse, in casa e in trasferta,
  * con almeno un voto; a pari voti decidono punti e attacchi, come nel pannello del voto
  */
 export async function fetchMatchMvps(matchIds: string[]): Promise<Map<string, MatchMvp>> {

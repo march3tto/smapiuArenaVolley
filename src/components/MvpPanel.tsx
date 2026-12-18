@@ -39,11 +39,11 @@ export interface MvpTeam {
  * poi il carosello delle performer (titolari e chi ha fatto punti) e l'elenco filtrabile per squadra e ricerca; si vota con il cuore.
  * Senza accesso tutto resta visibile ma bloccato: il tocco spiega come votare.
  * Un voto per utente registrato, modificabile; nella partita demo resta solo sul dispositivo.
- * awayMatch: in trasferta il pannello si vede (giocatrici e punti) ma il voto è disattivato.
+ * Si vota in casa e in trasferta.
  * set: set in corso; il voto si apre dal 3° set (finestra controllata anche dal database, voto_mvp_valido) e resta aperto a partita finita.
  * onLeave: chiude il contenitore (es. la finestra del voto sopra la diretta) prima di andare all'accesso.
  */
-export function MvpPanel({ match, awayMatch, teams, events, set, finished, onLeave }: { match: Match; awayMatch?: boolean; teams: MvpTeam[]; events: LiveEvent[]; set: number; finished: boolean; onLeave?: () => void }) {
+export function MvpPanel({ match, teams, events, set, finished, onLeave }: { match: Match; teams: MvpTeam[]; events: LiveEvent[]; set: number; finished: boolean; onLeave?: () => void }) {
   const { c } = useTheme();
   const router = useRouter();
   const toast = useToast();
@@ -128,9 +128,8 @@ export function MvpPanel({ match, awayMatch, teams, events, set, finished, onLea
   const windowOpen = !!match.demoLive || finished || set >= MVP_FROM_SET;
   // vota solo chi ha un account (anche nella demo, se c'è Supabase); senza accesso anche filtri e ricerca restano bloccati
   const guest = hasSupabase && !uid;
-  const canVote = !awayMatch && windowOpen && !guest;
-  const lockMsg = awayMatch ? 'Il voto MVP è attivo solo nelle partite in casa.'
-    : !windowOpen ? CLOSED_MSG
+  const canVote = windowOpen && !guest;
+  const lockMsg = !windowOpen ? CLOSED_MSG
     : 'Accedi prima al tuo account per poter esprimere il tuo voto';
   const warnLocked = () => toast.show(lockMsg, Lock);
 
@@ -180,21 +179,14 @@ export function MvpPanel({ match, awayMatch, teams, events, set, finished, onLea
 
   return (
     <View style={{ gap: space.md }}>
-      {awayMatch ? (
-        <View accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.sm, backgroundColor: c.fill }}>
-          <Info size={16} color={c.muted} />
-          <Txt size={12.5} color="muted" style={{ flex: 1 }}>Il voto MVP è attivo solo nelle partite in casa.</Txt>
-        </View>
-      ) : null}
-
-      {!awayMatch && !windowOpen ? (
+      {!windowOpen ? (
         <View accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.sm, backgroundColor: c.fill }}>
           <Info size={16} color={c.muted} />
           <Txt size={12.5} color="muted" style={{ flex: 1 }}>{CLOSED_MSG}</Txt>
         </View>
       ) : null}
 
-      {!awayMatch && guest ? (
+      {guest ? (
         <View style={{ gap: space.md, padding: space.md, borderRadius: radius.md, borderWidth: 1.5, borderColor: palette.gold, backgroundColor: c.card }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <View style={{ width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,213,3,0.14)' }}>
