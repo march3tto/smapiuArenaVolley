@@ -96,10 +96,10 @@ già, quindi attivarli non richiede di cambiarne la versione.
 - [ ] Meta for Developers: app con Facebook Login, URL informativa ed eliminazione dati, redirect OAuth
   `https://ruqwpjxpmebiejdndoxd.supabase.co/auth/v1/callback`, **Data Deletion Callback**
   `https://ruqwpjxpmebiejdndoxd.supabase.co/functions/v1/facebook-eliminazione-dati`, modalità Live.
-- [ ] Supabase > Providers > Facebook: App ID e App Secret.
-- [ ] Secret `FACEBOOK_APP_SECRET`; pubblicare `facebook-eliminazione-dati` e `stato-eliminazione` con
-  `--no-verify-jwt` (al 18/11/2026 non risultano pubblicate).
-- [ ] `EXPO_PUBLIC_LOGIN_FACEBOOK=1` in `.env` e in EAS.
+- [x] Supabase > Providers > Facebook: App ID e App Secret.
+- [x] Pubblicate `facebook-eliminazione-dati` e `stato-eliminazione` senza verifica JWT (18/12/2026).
+- [ ] Secret `FACEBOOK_APP_SECRET` (Supabase > Edge Functions > Secrets): senza, la callback di Meta risponde 500.
+- [ ] `EXPO_PUBLIC_LOGIN_FACEBOOK=1` in EAS (in `.env` c'è già).
 
 ### Dopo l'attivazione
 - [ ] Provare per ogni provider: primo accesso, onboarding consensi, nome nel profilo (Apple lo manda solo la prima
