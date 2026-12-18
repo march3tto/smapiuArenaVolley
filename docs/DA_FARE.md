@@ -88,7 +88,7 @@ già, quindi attivarli non richiede di cambiarne la versione.
   (redirect `https://ruqwpjxpmebiejdndoxd.supabase.co/auth/v1/callback`), client **iOS** e **Android** (SHA-1 della
   build EAS e della firma Google Play). Istruzioni: gdpr/README.md, sezione 6.
 - [x] Supabase > Providers > Google: Client IDs (web, iOS), Client secret del client web, **Skip nonce check** attivo.
-- [ ] `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` in `.env` e in EAS: il pulsante compare
+- [x] `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` in `.env` e in EAS: il pulsante compare
   da solo.
 - [ ] Richiede la **development build** (non funziona in Expo Go).
 
@@ -98,8 +98,8 @@ già, quindi attivarli non richiede di cambiarne la versione.
   `https://ruqwpjxpmebiejdndoxd.supabase.co/functions/v1/facebook-eliminazione-dati`, modalità Live.
 - [x] Supabase > Providers > Facebook: App ID e App Secret.
 - [x] Pubblicate `facebook-eliminazione-dati` e `stato-eliminazione` senza verifica JWT (18/12/2026).
-- [ ] Secret `FACEBOOK_APP_SECRET` (Supabase > Edge Functions > Secrets): senza, la callback di Meta risponde 500.
-- [ ] `EXPO_PUBLIC_LOGIN_FACEBOOK=1` in EAS (in `.env` c'è già).
+- [x] Secret `FACEBOOK_APP_SECRET` (Supabase > Edge Functions > Secrets).
+- [x] `EXPO_PUBLIC_LOGIN_FACEBOOK=1` in `.env` e in EAS.
 
 ### Dopo l'attivazione
 - [ ] Provare per ogni provider: primo accesso, onboarding consensi, nome nel profilo (Apple lo manda solo la prima
