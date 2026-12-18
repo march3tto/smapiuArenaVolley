@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { RefreshControl } from '@/components/RefreshControl';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,8 @@ import { Pressy } from '@/components/Pressy';
 import { TeamBadge } from '@/components/TeamBadge';
 import { Txt } from '@/components/Txt';
 import { GIRONE } from '@/constants';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { useTornaInCima } from '@/hooks/useTornaInCima';
 import { fetchGiornata, fetchGiornateGirone } from '@/lib/api';
 import { longDate, timeOf } from '@/lib/format';
 import { setWinner } from '@/lib/volley';
@@ -132,11 +134,10 @@ function GiornataPage({ numero, girone }: { numero: number; girone: string }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  // nostre partite (con l'MVP votata, per quelle in casa concluse)
+  // nostre partite (con l'MVP votata, per quelle concluse)
   const { matches } = useData();
   const [games, setGames] = useState<LeagueGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
 
   const fetchGames = useCallback(
     () =>
@@ -154,16 +155,16 @@ function GiornataPage({ numero, girone }: { numero: number; girone: string }) {
     if (Number.isFinite(numero)) fetchGames();
   }, [numero, fetchGames]);
 
-  const load = () => {
-    setLoading(true);
-    fetchGames().finally(() => setLoading(false));
-  };
+  const { refreshing, onRefresh } = usePullToRefresh(fetchGames);
+  const scroll = useRef<ScrollViewInstance>(null);
+  useTornaInCima(scroll);
 
   return (
     <ScrollView
+      ref={scroll}
       style={{ flex: 1, backgroundColor: c.bg }}
       contentContainerStyle={{ padding: space.md, paddingTop: space.xs, gap: space.md, paddingBottom: insets.bottom + space.xl, width: '100%', maxWidth: 600, alignSelf: 'center' }}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={c.accent} colors={[c.accent]} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} />}
     >
       {error ? <Txt size={12.5} color="danger" center>{error}</Txt> : null}
       {games == null ? (

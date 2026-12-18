@@ -21,7 +21,7 @@ export default function Squadra() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { c } = useTheme();
-  const { players, staff, loading, refresh } = useData();
+  const { players, staff, refresh } = useData();
   const [role, setRole] = useState<'all' | PlayerRole>('all');
   const list = useMemo(() => (role === 'all' ? players : players.filter((p) => p.role === role)), [players, role]);
 
@@ -36,7 +36,7 @@ export default function Squadra() {
   const cardW = Math.floor((contentW - gap * (cols - 1)) / cols);
 
   return (
-    <Screen onRefresh={refresh} refreshing={loading}>
+    <Screen onRefresh={refresh}>
       <SectionHeader big title="ROSTER Serie A3 2026/27" />
       <SegmentedControl options={ROLE_FILTERS} value={role} onChange={setRole} />
       <View onLayout={onGridLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>

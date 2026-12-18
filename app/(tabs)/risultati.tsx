@@ -32,7 +32,7 @@ export default function Risultati() {
   const router = useRouter();
   const params = useLocalSearchParams<{ filter?: string }>();
   const [filter, setFilter] = useState<Filter>('future');
-  const { matches, standings, loading, refresh } = useData();
+  const { matches, standings, refresh } = useData();
   const live = useLive();
 
   // filtro richiesto dalla navigazione (es. dalla home): si applica quando cambia, poi resta quello scelto
@@ -51,7 +51,7 @@ export default function Risultati() {
   }, [matches, filter]);
 
   return (
-    <Screen onRefresh={refresh} refreshing={loading}>
+    <Screen onRefresh={refresh}>
       <SectionHeader big title="Risultati" subtitle="Calendario e classifica Serie A3 femminile, girone B." />
       {/* con la classifica aperta nessuna tab è sottolineata; il podio resta fisso a destra, fuori dallo scorrimento */}
       <SegmentedControl options={OPTIONS} value={filter === 'standings' ? null : filter} onChange={setFilter}

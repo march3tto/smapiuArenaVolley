@@ -14,7 +14,7 @@ const MEDIA = '__media';
 
 export default function News() {
   const router = useRouter();
-  const { news, media, loading, refresh } = useData();
+  const { news, media, refresh } = useData();
   const { width } = useWindowDimensions();
   const [cat, setCat] = useState('all');
   // "Tutti" del banner video e podcast in home apre la tab già filtrata
@@ -40,7 +40,7 @@ export default function News() {
   const cardW = (contentW - 14 * (cols - 1)) / cols;
 
   return (
-    <Screen onRefresh={refresh} refreshing={loading}>
+    <Screen onRefresh={refresh}>
       <SectionHeader big title="News" subtitle="Partite, interviste e vita di società." />
       <SegmentedControl options={options} value={cat} onChange={setCat} />
       {cat === MEDIA ? null : (

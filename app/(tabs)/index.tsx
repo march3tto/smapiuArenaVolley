@@ -25,7 +25,7 @@ const HOME_MEDIA_MAX = 5;
 export default function Home() {
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const { liveMatch, news, sponsors, matches, standings, media, loading, error, refresh } = useData();
+  const { liveMatch, news, sponsors, matches, standings, media, error, refresh } = useData();
   const next = useMemo(
     () => matches.filter((m) => m.status === 'scheduled').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3),
     [matches],
@@ -35,7 +35,7 @@ export default function Home() {
   const sponsorBanner = <SponsorBanner sponsors={sponsors} onPress={() => router.navigate('/altro')} />;
 
   return (
-    <Screen onRefresh={refresh} refreshing={loading}>
+    <Screen onRefresh={refresh}>
       {error ? (
         <Card style={{ borderColor: 'rgba(255,122,136,0.4)' }}>
           <Txt w={700} size={14} color="danger">Dati non aggiornati</Txt>

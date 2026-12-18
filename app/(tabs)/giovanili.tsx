@@ -25,7 +25,7 @@ type Sezione = SquadraRegionale['key'] | 'movimento' | 'galleria';
 /** Ordine: banner per andare alle sezioni → Serie B2 → Serie D → Movimento giovanile → Galleria */
 export default function Giovanili() {
   const { c } = useTheme();
-  const { loading, refresh } = useData();
+  const { refresh } = useData();
   const { width } = useWindowDimensions();
   // foto ingrandita: elenco da scorrere (la galleria, oppure la sola foto di una squadra) e posizione
   const [viewer, setViewer] = useState<{ items: Foto[]; index: number } | null>(null);
@@ -49,7 +49,7 @@ export default function Giovanili() {
   ];
 
   return (
-    <Screen onRefresh={refresh} refreshing={loading} scrollRef={scroll}>
+    <Screen onRefresh={refresh} scrollRef={scroll}>
       <SectionHeader big title="Giovanili" subtitle="Il movimento giovanile Arena Volley, dalle prime squadre regionali ai più piccoli." />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
