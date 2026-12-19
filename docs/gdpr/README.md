@@ -187,9 +187,17 @@ where id = (select id from auth.users where email = 'nome.cognome@esempio.it');
    - **Web**: è quello inserito in Supabase e in `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`;
    - **iOS**: bundle ID `it.arenavolleyteam.app` → `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (da cui `app.config.ts` ricava lo
      schema URL per il plugin);
-   - **Android**: package `it.arenavolleyteam.app` + **SHA-1** del certificato. Servono due client Android (o due
-     impronte): quella della build di sviluppo/EAS (`eas credentials` > Android > SHA-1) e quella della firma di
-     Google Play (Play Console > Integrità app > Firma dell'app).
+   - **Android**: package `it.arenavolleyteam.app` + **SHA-1** del certificato. Serve un client Android per ogni
+     impronta, tutti nel progetto dei client Web e iOS (numero `904146600033`), non in quello Firebase di
+     `google-services.json` (`588808799832`). Gli ID dei client Android non vanno inseriti nell'app. Impronte:
+     - EAS e chiave di caricamento: `DD:A2:B7:00:5D:CC:39:03:EB:07:42:FE:72:07:4A:77:F3:58:D3:F0`;
+     - firma di Google Play: `22:F1:BA:B2:86:F5:86:B3:4E:94:FD:36:BD:F4:3A:06:A0:C8:E5:3C`;
+     - firma di Google Play: `C9:04:9C:78:98:3B:2E:03:89:F3:2E:56:7A:18:4D:6D:F2:AE:1C:69`;
+     - firma di Google Play: `11:31:1F:A5:9B:08:7A:A0:43:A8:28:6C:4F:2B:2F:F8:BF:2E:5B:15`.
+
+     Le impronte di Google Play (chiave classica, post-quantistica e precedente) si trovano in Play Console > Protetto
+     con Play > Protezione del Play Store > Firma dell'app. Se la chiave di firma viene aggiornata, aggiungere un client
+     per la nuova impronta e tenere quelli esistenti.
 
 ## 7. Meta for Developers
 

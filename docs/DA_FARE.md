@@ -85,8 +85,10 @@ già, quindi attivarli non richiede di cambiarne la versione.
 
 ### Google
 - [ ] Google Cloud: progetto, schermata di consenso pubblicata (home e informativa su github.io), client **Web**
-  (redirect `https://ruqwpjxpmebiejdndoxd.supabase.co/auth/v1/callback`), client **iOS** e **Android** (SHA-1 della
-  build EAS e della firma Google Play). Istruzioni: gdpr/README.md, sezione 6.
+  (redirect `https://ruqwpjxpmebiejdndoxd.supabase.co/auth/v1/callback`), client **iOS** e **Android** (uno per
+  ognuna delle quattro impronte SHA-1). Istruzioni e impronte: gdpr/README.md, sezione 6.
+- [ ] Verificare l'accesso con Google su Android dall'app installata da Google Play: `DEVELOPER_ERROR` indica che manca
+  il client Android con lo SHA-1 di quella installazione.
 - [x] Supabase > Providers > Google: Client IDs (web, iOS), Client secret del client web, **Skip nonce check** attivo.
 - [x] `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` e `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` in `.env` e in EAS: il pulsante compare
   da solo.
