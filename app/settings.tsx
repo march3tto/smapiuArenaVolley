@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import { AppSwitch } from '@/components/AppSwitch';
 import { ThemeSwitch } from '@/components/ThemeSwitch';
+import { useNatale } from '@/components/natale/NataleProvider';
 import { Txt } from '@/components/Txt';
 import { VolleyBall } from '@/components/VolleyBall';
 import { useToast } from '@/components/Toast';
@@ -34,6 +35,7 @@ export default function Settings() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { rivedi } = useTutorial();
+  const natale = useNatale();
   const toast = useToast();
   const { prefs, updatePrefs, notifRiattivate, demoLive, setDemoLive, noAds, setNoAds, user, signOut } = useApp();
   const { height } = useWindowDimensions();
@@ -211,6 +213,11 @@ export default function Settings() {
             <Block icon={<Moon size={16} color={c.accent} fill={c.accent} />} title="Aspetto">
               <Item title="Modalità scura" first
                 right={<ThemeSwitch dark={mode === 'dark'} onChange={(d) => { if (d !== (mode === 'dark')) toggle(); }} />} />
+              {/* solo nel periodo natalizio: neve, luci e banner si possono spegnere */}
+              {natale.periodo ? (
+                <Item title="Tema natalizio"
+                  right={<AppSwitch value={natale.attivo} onValueChange={natale.setAttivo} accessibilityLabel="Tema natalizio" />} />
+              ) : null}
             </Block>
 
             {/* notifiche e privacy: solo per gli utenti registrati */}

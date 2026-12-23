@@ -6,6 +6,10 @@ import { AgentScoresTicker } from '@/components/AgentScoresTicker';
 import { Card } from '@/components/Card';
 import { LiveCard } from '@/components/LiveCard';
 import { MediaStrip } from '@/components/MediaStrip';
+import { BannerFeste } from '@/components/natale/BannerFeste';
+import { FiloLuci } from '@/components/natale/FiloLuci';
+import { Neve } from '@/components/natale/Neve';
+import { NevePosata, useSpazioNeve } from '@/components/natale/NevePosata';
 import { NewsSlider } from '@/components/NewsSlider';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -31,11 +35,14 @@ export default function Home() {
     [matches],
   );
   const twoCols = width >= 900;
+  // tema natalizio: spazio in più sopra i titoli delle card innevate (0 fuori periodo o con il tema spento)
+  const spazioNeve = useSpazioNeve();
   // Sotto "Prossime partite": in colonna sta tra partite e classifica, su due colonne sotto entrambe
   const sponsorBanner = <SponsorBanner sponsors={sponsors} onPress={() => router.navigate('/altro')} />;
 
   return (
-    <Screen onRefresh={refresh}>
+    <Screen onRefresh={refresh} sfondo={<Neve />}>
+      <FiloLuci />
       {error ? (
         <Card style={{ borderColor: 'rgba(255,122,136,0.4)' }}>
           <Txt w={700} size={14} color="danger">Dati non aggiornati</Txt>
@@ -44,6 +51,7 @@ export default function Home() {
       ) : null}
       <AgentScoresTicker />
       {liveMatch ? <LiveCard /> : null}
+      <BannerFeste prossima={next[0]?.date} />
 
       <View style={{ gap: space.md }}>
         <SectionHeader title="Ultime notizie" action={{ label: 'Tutte', onPress: () => router.navigate('/news') }} />
@@ -51,7 +59,8 @@ export default function Home() {
       </View>
 
       <View style={{ flexDirection: twoCols ? 'row' : 'column', gap: space.md, alignItems: twoCols ? 'stretch' : 'flex-start' }}>
-        <Card style={{ gap: space.md, flex: twoCols ? 1 : undefined, width: twoCols ? undefined : '100%' }}>
+        <Card style={{ gap: space.md, flex: twoCols ? 1 : undefined, width: twoCols ? undefined : '100%', paddingTop: space.md + spazioNeve }}>
+          <NevePosata />
           <SectionHeader title="Prossime partite" action={{ label: 'Calendario', onPress: () => router.navigate({ pathname: '/risultati', params: { filter: 'future' } }) }} />
           {/* ogni partita apre la sua giornata; senza giornata (es. amichevole) il calendario */}
           <UpcomingList matches={next} onPress={(m) => {
@@ -61,7 +70,8 @@ export default function Home() {
           }} />
         </Card>
         {twoCols ? null : <View style={{ width: '100%' }}>{sponsorBanner}</View>}
-        <Card style={{ gap: space.sm, flex: twoCols ? 1 : undefined, width: twoCols ? undefined : '100%' }}>
+        <Card style={{ gap: space.sm, flex: twoCols ? 1 : undefined, width: twoCols ? undefined : '100%', paddingTop: space.md + spazioNeve }}>
+          <NevePosata />
           <SectionHeader title="Classifica" subtitle="Serie A3, girone B" />
           <StandingsTable rows={standings} />
         </Card>

@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Check, House, LayoutGrid, Newspaper, Users } from 'lucide-react-native';
+import { NeveBarra } from './natale/NeveBarra';
 import { Pressy } from './Pressy';
 import { ScoreboardIcon } from './ScoreboardIcon';
 import { useToast } from './Toast';
@@ -151,6 +152,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             <Path d={barPath(barW)} fill={fill} stroke={c.line} strokeWidth={1} />
           </Svg>
         ) : null}
+        {/* tema natalizio: neve sul bordo, ai lati dell'incavo */}
+        {barW > 0 ? <NeveBarra barW={barW} /> : null}
         <View style={{ flex: 1, flexDirection: 'row', padding: BAR_PAD }}>
           {barW > 0 && activeIndex >= 0 ? (
             // barretta oro sotto l'icona attiva: scivola da una tab all'altra con il driver nativo

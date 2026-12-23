@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Volleyball } from 'lucide-react-native';
+import { Snowflake, Volleyball } from 'lucide-react-native';
+import { useNatale } from './natale/NataleProvider';
 import { Txt } from './Txt';
 import { palette, space } from '@/theme/colors';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -39,6 +40,7 @@ function useMinuteClock() {
  */
 export function CountdownPill({ date, scale = 1 }: { date: string; scale?: number }) {
   const { mode } = useTheme();
+  const { attivo: natale } = useNatale();
   const now = useMinuteClock();
   // anello, pallone e testo gialli sul tema scuro, blu notte sul tema chiaro (il giallo lì non si legge)
   const ink = mode === 'dark' ? palette.gold : palette.onGold;
@@ -72,7 +74,8 @@ export function CountdownPill({ date, scale = 1 }: { date: string; scale?: numbe
             fill="none"
           />
         </Svg>
-        <Volleyball size={13} color={ink} strokeWidth={2.2} />
+        {/* tema natalizio: fiocco al posto del pallone, l'anello resta */}
+        {natale ? <Snowflake size={13} color={ink} strokeWidth={2.2} /> : <Volleyball size={13} color={ink} strokeWidth={2.2} />}
       </View>
       <View style={{ flexDirection: 'row', gap: space.xs }}>
         <TimeBox value={String(d)} label="Giorni" ink={ink} scale={scale} />

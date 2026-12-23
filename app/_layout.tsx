@@ -14,6 +14,7 @@ import { DataProvider } from '@/store/DataProvider';
 import { LiveProvider } from '@/store/LiveProvider';
 import { LineupProvider } from '@/store/LineupProvider';
 import { PlayerProvider } from '@/store/PlayerProvider';
+import { NataleProvider } from '@/components/natale/NataleProvider';
 import { FloatingPlayer } from '@/components/FloatingPlayer';
 import { AdPopup } from '@/components/AdPopup';
 import { ConsentGate } from '@/components/ConsentGate';
@@ -44,19 +45,21 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AppProvider>
-          <DataProvider>
-            <LiveProvider>
-              <LineupProvider>
-                <ToastProvider>
-                  <PlayerProvider>
-                    <RootStack />
-                  </PlayerProvider>
-                </ToastProvider>
-              </LineupProvider>
-            </LiveProvider>
-          </DataProvider>
-        </AppProvider>
+        <NataleProvider>
+          <AppProvider>
+            <DataProvider>
+              <LiveProvider>
+                <LineupProvider>
+                  <ToastProvider>
+                    <PlayerProvider>
+                      <RootStack />
+                    </PlayerProvider>
+                  </ToastProvider>
+                </LineupProvider>
+              </LiveProvider>
+            </DataProvider>
+          </AppProvider>
+        </NataleProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

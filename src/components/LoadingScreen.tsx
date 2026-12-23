@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import { BallSprite } from './BallSprite';
+import { Fiocchi } from './natale/Neve';
+import { nascostoAgliScreenReader, useNatale } from './natale/NataleProvider';
 import { Txt } from './Txt';
 import { LOGO_AVT, LOGO_SMAPIU } from '@/data/assets';
 import { blue, palette } from '@/theme/colors';
@@ -13,6 +16,15 @@ const SMAPIU_RATIO = 502 / 226;
 /** Altezza (in frazione dello schermo) dove il pallone tocca terra durante l'ingresso e poi come loader */
 const IMPACT_Y = 0.4;
 const LOADER_Y = 0.78;
+/** Tema natalizio: parte bassa del paesaggio (viewBox 0 0 390 844), dagli alberi in giù */
+const PAESAGGIO_Y = 540;
+const PAESAGGIO_H = 844 - PAESAGGIO_Y;
+/** Quota della neve sotto il pallone, al centro dello schermo */
+const NEVE_Y = 707;
+/** Il paesaggio non supera questa frazione dello schermo (sui monitor larghi diventerebbe enorme) */
+const PAESAGGIO_MAX = 0.42;
+/** Scritta "CARICAMENTO" quando finisce sulla neve bianca */
+const SCRITTA_SU_NEVE = '#33456A';
 /** Momenti dei due rimbalzi d'ingresso, per le onde d'urto */
 const SHOCKS = [580, 720, 1100];
 
@@ -25,6 +37,10 @@ export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [still, setStill] = useState<boolean | null>(null);
+  // tema natalizio deciso una volta sola, appena la scelta salvata è letta: le decorazioni non cambiano a metà animazione
+  const { attivo, pronto } = useNatale();
+  const [natale, setNatale] = useState<boolean | null>(null);
+  if (pronto && natale === null) setNatale(attivo);
   const endRef = useRef(onIntroEnd);
   useEffect(() => { endRef.current = onIntroEnd; }, [onIntroEnd]);
 
@@ -48,10 +64,15 @@ export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
     AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => setStill(false));
   }, []);
 
+  const B = Math.min(W * 0.15, 80);
+  const paesaggioH = Math.min((W * PAESAGGIO_H) / 390, H * PAESAGGIO_MAX);
+  // con il paesaggio il pallone rimbalza sulla neve; mai più in alto del solito, altrimenti sugli schermi larghi tocca il logo
+  const loaderY = natale ? Math.max(LOADER_Y, (H - ((844 - NEVE_Y) * paesaggioH) / PAESAGGIO_H - B * 0.96) / H) : LOADER_Y;
+
   useEffect(() => {
-    if (still === null) return;
+    if (still === null || natale === null) return;
     if (still) {
-      v.ballY.setValue(LOADER_Y);
+      v.ballY.setValue(loaderY);
       v.ballScale.setValue(1);
       [v.shadow, v.arena, v.smapiu, v.label, ...v.dots].forEach((a) => a.setValue(1));
       endRef.current?.();
@@ -67,7 +88,7 @@ export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
       t(v.ballY, IMPACT_Y, 240, Easing.in(Easing.quad)),
       Animated.parallel([
         Animated.sequence([t(v.ballX, 0.34, 432), t(v.ballX, 0, 864)]),
-        Animated.sequence([t(v.ballY, IMPACT_Y - 0.02, 432), t(v.ballY, LOADER_Y, 864, Easing.in(Easing.quad))]),
+        Animated.sequence([t(v.ballY, IMPACT_Y - 0.02, 432), t(v.ballY, loaderY, 864, Easing.in(Easing.quad))]),
         Animated.sequence([t(v.ballScale, 1.15, 432), t(v.ballScale, 1, 864)]),
       ]),
     ]);
@@ -99,16 +120,35 @@ export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
     return () => {
       [ballIntro, bounceLoop, intro, ...dotLoops].forEach((a) => a.stop());
     };
-  }, [still, v]);
+    // loaderY cambia solo con le dimensioni della finestra: l'animazione non riparte per quello
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [still, natale, v]);
 
-  const B = Math.min(W * 0.15, 80);
   const avtW = Math.min(W * 0.4, 220);
   const smapiuW = Math.min(W * 0.84, 460);
   const ringW = W * 1.1;
+  const scritta = natale ? SCRITTA_SU_NEVE : 'rgba(255,255,255,0.6)';
 
   return (
     <View style={{ flex: 1, backgroundColor: blue[900], overflow: 'hidden' }} accessibilityLabel="Caricamento in corso">
       <StatusBar style="light" />
+
+      {natale ? (
+        <View pointerEvents="none" {...nascostoAgliScreenReader} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+          <Fiocchi larghezza={W} altezza={H} colore="#FFFFFF" numero={40} />
+          {/* colline innevate e abeti, ancorati in basso e larghi quanto lo schermo */}
+          <Svg width={W} height={paesaggioH} viewBox={`0 ${PAESAGGIO_Y} 390 ${PAESAGGIO_H}`} preserveAspectRatio="none"
+            style={{ position: 'absolute', left: 0, bottom: 0 }}>
+            <Path d="M0 690Q90 640 200 676T390 650V844H0Z" fill="#0B3166" />
+            <Path d="M52 566l24 40h-13l22 34h-14l24 38H9l24-38H19l22-34H28z" fill="#0D4A8C" />
+            <Path d="M344 580l21 35h-11l19 30h-12l21 33h-76l21-33h-12l19-30h-11z" fill="#0D4A8C" />
+            <Path d="M110 622l14 23h-8l13 20h-8l14 21H85l14-21h-8l13-20h-8z" fill="#0D4A8C" />
+            <Path d="M52 552l3.6 7.4 8.2 1.1-6 5.7 1.5 8.1-7.3-3.9-7.3 3.9 1.5-8.1-6-5.7 8.2-1.1z" fill="#FFD503" />
+            <Path d="M0 712Q110 676 210 712T390 700V844H0Z" fill="#FFFFFF" />
+            <Path d="M0 762Q120 736 240 764T390 752V844H0Z" fill="#E4EAF4" />
+          </Svg>
+        </View>
+      ) : null}
 
       {/* Arena Volley Team: compare per primo, piccolo, in basso */}
       <Animated.View style={{
@@ -145,7 +185,7 @@ export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
 
       {/* ombra del pallone sul "pavimento" del loader */}
       <Animated.View style={{
-        position: 'absolute', top: H * LOADER_Y + B * 0.94, left: (W - B * 0.93) / 2,
+        position: 'absolute', top: H * loaderY + B * 0.94, left: (W - B * 0.93) / 2,
         width: B * 0.93, height: B * 0.15, borderRadius: B,
         backgroundColor: 'rgba(0,0,0,0.45)',
         opacity: Animated.multiply(v.shadow, v.bounce.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] })),
@@ -174,10 +214,10 @@ export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
       </Animated.View>
 
       <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 28, flexDirection: 'row', justifyContent: 'center', opacity: v.label }}>
-        <Txt w={600} size={12} color="rgba(255,255,255,0.6)" style={{ letterSpacing: 4 }}>CARICAMENTO</Txt>
+        <Txt w={600} size={12} color={scritta} style={{ letterSpacing: 4 }}>CARICAMENTO</Txt>
         {v.dots.map((d, i) => (
           <Animated.View key={i} style={{ opacity: d }}>
-            <Txt w={600} size={12} color="rgba(255,255,255,0.6)" style={{ letterSpacing: 4 }}>.</Txt>
+            <Txt w={600} size={12} color={scritta} style={{ letterSpacing: 4 }}>.</Txt>
           </Animated.View>
         ))}
       </Animated.View>
