@@ -6,7 +6,6 @@ import { AgentScoresTicker } from '@/components/AgentScoresTicker';
 import { Card } from '@/components/Card';
 import { LiveCard } from '@/components/LiveCard';
 import { MediaStrip } from '@/components/MediaStrip';
-import { BigliettoAuguri } from '@/components/Natale';
 import { NewsSlider } from '@/components/NewsSlider';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -44,8 +43,6 @@ export default function Home() {
         </Card>
       ) : null}
       <AgentScoresTicker />
-      {/* solo nel periodo natalizio */}
-      <BigliettoAuguri />
       {liveMatch ? <LiveCard /> : null}
 
       <View style={{ gap: space.md }}>

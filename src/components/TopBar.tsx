@@ -6,7 +6,6 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Settings, UserRound } from 'lucide-react-native';
-import { Lucine } from './Natale';
 import { Pressy } from './Pressy';
 import { SocialMenu } from './SocialMenu';
 import { Txt } from './Txt';
@@ -107,8 +106,6 @@ export function TopBar() {
           </View>
         </BlurView>
       </View>
-      {/* solo nel periodo natalizio */}
-      <Lucine />
     </View>
   );
 }
