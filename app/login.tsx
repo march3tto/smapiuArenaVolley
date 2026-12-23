@@ -12,6 +12,10 @@ import { Checkbox } from '@/components/Checkbox';
 import { FacebookIcon } from '@/components/FacebookIcon';
 import { GoogleIcon } from '@/components/GoogleIcon';
 import { Txt } from '@/components/Txt';
+import { FiloLuci } from '@/components/natale/FiloLuci';
+import { NeveLogin } from '@/components/natale/Neve';
+import { useNatale } from '@/components/natale/NataleProvider';
+import { NevePosata, useSpazioNeve } from '@/components/natale/NevePosata';
 import { useToast } from '@/components/Toast';
 import { LOGIN_PHOTO, LOGO_BRAND } from '@/data/assets';
 import { AccessoAnnullato, PROVIDER_LABEL, providerDisponibili, type SocialProvider } from '@/lib/auth';
@@ -38,6 +42,8 @@ function LoginScreen() {
   const { width, height } = useWindowDimensions();
   const router = useRouter();
   const toast = useToast();
+  const spazioNeve = useSpazioNeve();
+  const natale = useNatale().attivo;
   const { signIn, signUp, signInWithProvider, resetPassword, continueAsGuest } = useApp();
 
   const [mode, setMode] = useState<Mode>('login');
@@ -151,9 +157,13 @@ function LoginScreen() {
       {/* foto dell'Arena a tutto schermo, velata in alto per leggere i testi */}
       <Image source={LOGIN_PHOTO} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
       <LinearGradient colors={['rgba(14,34,64,0.75)', 'rgba(14,34,64,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: height * 0.4 }} />
+      {/* tema natalizio: neve che cade sulla foto, dietro testi e pannello */}
+      <NeveLogin />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', gap: space.xl, paddingBottom: insets.bottom + space.xxl + space.md }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={{ paddingTop: insets.top + space.lg, paddingHorizontal: gutter, paddingBottom: space.lg, gap: short ? space.md : space.lg, alignItems: wide ? 'center' : 'stretch' }}>
+          {/* tema natalizio: filo di luci da bordo a bordo sopra il logo, che scende un po' per fargli posto */}
+          <FiloLuci style={{ position: 'absolute', top: insets.top - 4, left: 0, right: 0, marginHorizontal: 0, marginBottom: 0 }} />
+          <View style={{ paddingTop: insets.top + space.lg + (natale ? (short ? 12 : 20) : 0), paddingHorizontal: gutter, paddingBottom: space.lg, gap: short ? space.md : space.lg, alignItems: wide ? 'center' : 'stretch' }}>
             <View style={{ width: '100%', maxWidth: wide ? 640 : undefined }}>
               <Image source={LOGO_BRAND} style={{ width: wide ? 200 : 150, height: wide ? 78 : 58 }} contentFit="contain" contentPosition="left" accessibilityLabel="Arena Volley Team e Smapiù" />
             </View>
@@ -170,7 +180,8 @@ function LoginScreen() {
 
           <View style={{ alignItems: 'center', paddingHorizontal: gutter }}>
             <Animated.View style={{ width: '100%', maxWidth: 430, transform: [{ translateX: shake }] }}>
-              <View style={{ backgroundColor: blue[800], borderRadius: radius.xl, padding: wide ? space.lg : space.md, borderWidth: 2, borderColor: palette.gold, gap: short ? space.sm : space.md, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
+              <View style={{ backgroundColor: blue[800], borderRadius: radius.xl, padding: wide ? space.lg : space.md, paddingTop: (wide ? space.lg : space.md) + spazioNeve, borderWidth: 2, borderColor: palette.gold, gap: short ? space.sm : space.md, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
+                <NevePosata />
                 <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.22)' }}>
                   {tab('login', 'Accedi')}
                   {tab('register', 'Registrati')}

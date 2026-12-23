@@ -7,6 +7,7 @@ import { Txt } from './Txt';
 import { palette, space } from '@/theme/colors';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { MediaItem } from '@/types';
+import { NevePosata, useSpazioNeve } from './natale/NevePosata';
 
 /** Titolo su più righe: si va a capo a ogni trattino (gli spazi attorno si tolgono) */
 const splitTitle = (t: string) => t.split(/\s*[-–—]\s*/).filter(Boolean).join('\n');
@@ -14,6 +15,7 @@ const splitTitle = (t: string) => t.split(/\s*[-–—]\s*/).filter(Boolean).joi
 /** Banner orizzontale basso per la home: video e podcast che scorrono di lato */
 export function MediaStrip({ items }: { items: MediaItem[] }) {
   const { c, mode } = useTheme();
+  const spazioNeve = useSpazioNeve();
   const openMedia = useOpenMedia();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
@@ -21,7 +23,8 @@ export function MediaStrip({ items }: { items: MediaItem[] }) {
         const { video, cover } = mediaLinks(m);
         return (
           <Pressy key={m.id} onPress={() => openMedia(m)} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={`${video ? 'Video' : 'Podcast'}: ${m.title}`}
-            style={{ width: 320, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.line }}>
+            style={{ width: 320, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, paddingTop: space.sm + spazioNeve, borderRadius: 16, backgroundColor: c.card, borderWidth: 1, borderColor: c.line }}>
+            <NevePosata />
             <View style={{ width: 96, height: 78, borderRadius: 10, overflow: 'hidden', backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
               {cover ? <Image source={cover} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" /> : null}
               {video ? (

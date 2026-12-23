@@ -23,6 +23,7 @@ import { GiornataMini, useAltrePartite } from './GiornataMini';
 import { FinishedMatchCard } from './FinishedMatchCard';
 import { MvpPage } from './MvpPage';
 import { useMatchMvp } from '@/hooks/useMatchMvp';
+import { NevePosata, useSpazioNeve } from './natale/NevePosata';
 
 /**
  * Card "In diretta" della home: compare solo se esiste una partita live. Finita la partita resta per un'ora
@@ -30,6 +31,7 @@ import { useMatchMvp } from '@/hooks/useMatchMvp';
  */
 export function LiveCard() {
   const { c } = useTheme();
+  const spazioNeve = useSpazioNeve();
   const router = useRouter();
   const live = useLive();
   const player = usePlayer();
@@ -97,8 +99,9 @@ export function LiveCard() {
     <>
     <Pressy onPress={() => router.push('/live')} scaleTo={0.98} accessibilityRole="link" accessibilityLabel="Segui la diretta">
       <View
-        style={{ backgroundColor: c.card, borderRadius: 22, padding: space.md, gap: space.md, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)' }}
+        style={{ backgroundColor: c.card, borderRadius: 22, padding: space.md, paddingTop: space.md + spazioNeve, gap: space.md, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)' }}
       >
+        <NevePosata />
         {/* intestazione come nella card "Partita conclusa": stato · campionato · giornata, senza sfondo */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
           <LiveSignal size={13} color={c.live} />

@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronRight } from 'lucide-react-native';
 import { Card } from '@/components/Card';
+import { NevePosata } from '@/components/natale/NevePosata';
 import { InfoBody, SponsorPopup } from '@/components/InfoContent';
 import { Pressy } from '@/components/Pressy';
 import { Screen } from '@/components/Screen';
@@ -187,6 +188,7 @@ export default function Altro() {
           </View>
           {image ? <Image source={image} style={{ width: 112, aspectRatio: 4 / 3, borderRadius: 14 }} contentFit="cover" /> : null}
         </View>
+        <NevePosata dentro />
       </Pressy>
     );
   }

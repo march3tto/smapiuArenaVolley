@@ -5,6 +5,7 @@ import { US } from '@/constants';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import type { Match, MatchMvp } from '@/types';
+import { NevePosata, useSpazioNeve } from './natale/NevePosata';
 
 /**
  * Pagina MVP della card "Partita conclusa" in home (seconda del carosello): titolo come "Partita conclusa", al centro
@@ -12,6 +13,7 @@ import type { Match, MatchMvp } from '@/types';
  */
 export function MvpPage({ match: m, mvp }: { match: Match; mvp: MatchMvp }) {
   const { c } = useTheme();
+  const spazioNeve = useSpazioNeve();
   const homeIsUs = m.homeAway === 'casa';
   const us = m.usName ?? US;
   const team = (side: 'us' | 'opp') => (side === 'us' ? us : m.opponent);
@@ -26,7 +28,8 @@ export function MvpPage({ match: m, mvp }: { match: Match; mvp: MatchMvp }) {
   // bordo giallo come la card della diretta
   return (
     <View accessible accessibilityLabel={`${title}: ${mvp.players.map((p) => `${p.name}, ${team(p.side)}`).join('; ')}, ${votes}`}
-      style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
+      style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, paddingTop: space.md + spazioNeve, gap: space.md }}>
+      <NevePosata />
       <Txt w={800} size={12} center style={{ letterSpacing: 0.6 }}>{title}</Txt>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm }}>
         <Txt w={800} size={22} display={false} center numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{names}</Txt>

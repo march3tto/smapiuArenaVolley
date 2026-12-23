@@ -7,6 +7,7 @@ import { newsDate } from '@/lib/format';
 import { blue, palette, space } from '@/theme/colors';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { NewsItem, NewsSource } from '@/types';
+import { NevePosata } from './natale/NevePosata';
 
 interface Props {
   item: NewsItem;
@@ -77,6 +78,7 @@ export function NewsCard({ item, width, compact, onPress }: Props) {
       <Pressy onPress={onPress} scaleTo={0.97} accessibilityRole="button" accessibilityLabel={item.title}
         style={{ width: NEWS_COMPACT_W, height: NEWS_COMPACT_H, borderRadius: 18, overflow: 'hidden', backgroundColor: c.fill, borderWidth: 1, borderColor: c.line }}>
         <Image source={item.image} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" contentPosition="center" transition={250} />
+        <NevePosata dentro />
         {/* fascia scura piena sotto il testo: resta leggibile su ogni foto */}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.sm, gap: space.xs, backgroundColor: 'rgba(6,26,58,0.85)' }}>
           <Txt w={700} size={TITLE.compact.size} color="#fff" numberOfLines={TITLE_LINES}
@@ -92,6 +94,7 @@ export function NewsCard({ item, width, compact, onPress }: Props) {
         {/* immagine intera e centrata (le copertine sono verticali) */}
         <CoverImage source={item.image} style={{ flex: 1 }} />
       </View>
+      <NevePosata dentro />
       <View style={{ height: NEWS_CARD_TEXT_H, padding: space.md, gap: space.sm, overflow: 'hidden' }}>
         <Txt w={700} size={TITLE.big.size} numberOfLines={TITLE_LINES}
           style={{ letterSpacing: -0.2, lineHeight: TITLE.big.line, height: TITLE.big.line * TITLE_LINES }}>

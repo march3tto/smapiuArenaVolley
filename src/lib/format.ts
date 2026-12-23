@@ -72,9 +72,3 @@ export function slugify(s: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 }
-
-/** "10 gennaio", con uno spazio che non va a capo tra giorno e mese */
-export function dayMonth(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getDate()}\u00A0${MONTHS[d.getMonth()]}`;
-}

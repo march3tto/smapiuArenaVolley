@@ -12,6 +12,7 @@ import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Match } from '@/types';
 import { space } from '@/theme/colors';
+import { NevePosata, useSpazioNeve } from './natale/NevePosata';
 
 interface Props {
   match: Match;
@@ -24,6 +25,7 @@ interface Props {
 /** Riga partita: giornata e andata/ritorno in verticale a sinistra (se presente), data e ora centrate, stemmi, risultato e sede (parziali e MVP sono nella giornata) */
 export function MatchRow({ match: m, liveSets, onPress }: Props) {
   const { c } = useTheme();
+  const spazioNeve = useSpazioNeve();
   const homeIsUs = m.homeAway === 'casa';
   const homeName = homeIsUs ? US : m.opponent;
   const awayName = homeIsUs ? m.opponent : US;
@@ -51,7 +53,7 @@ export function MatchRow({ match: m, liveSets, onPress }: Props) {
 
       <Perforation color={border} />
 
-      <View style={{ flex: 1, padding: space.md, gap: space.sm }}>
+      <View style={{ flex: 1, padding: space.md, paddingTop: space.md + spazioNeve, gap: space.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm }}>
           {live ? <LiveDot size={7} /> : null}
           <Txt w={600} size={13} color="muted" center>{longDate(m.date)} · {timeOf(m.date)}</Txt>
@@ -92,6 +94,7 @@ export function MatchRow({ match: m, liveSets, onPress }: Props) {
         </View>
       </View>
 
+      <NevePosata dentro />
       {/* tacche del biglietto ai due capi della perforazione */}
       <Notch left={STUB_WIDTH} top border={border} />
       <Notch left={STUB_WIDTH} border={border} />

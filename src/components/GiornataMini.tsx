@@ -8,6 +8,7 @@ import { longDate, timeOf } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/colors';
 import type { LeagueGame } from '@/types';
+import { NevePosata, useSpazioNeve } from './natale/NevePosata';
 
 /** Colonne dei parziali: sempre cinque, così i set restano allineati fra tutte le gare */
 const SETS = [1, 2, 3, 4, 5];
@@ -45,9 +46,11 @@ export function useAltrePartite(giornata: number | null, girone: string): { days
  */
 export function GiornataMini({ day, error }: { day?: GiornoGare | null; error?: boolean }) {
   const { c } = useTheme();
+  const spazioNeve = useSpazioNeve();
   // bordo giallo come la card della diretta
   return (
-    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
+    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, paddingTop: space.md + spazioNeve, gap: space.md }}>
+      <NevePosata />
       {/* titolo con il giorno delle gare, sotto l'intestazione delle colonne dei set */}
       <View style={{ gap: space.sm }}>
         <Txt w={600} size={13} color="muted" numberOfLines={1}>Le altre partite{day ? ` · ${day.day}` : ''}</Txt>

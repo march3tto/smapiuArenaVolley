@@ -3,6 +3,7 @@ import { CircleCheck } from 'lucide-react-native';
 import { AnimatedNumber } from './AnimatedNumber';
 import { SetsHeader, TeamLine } from './GiornataMini';
 import { MatchTeam } from './MatchRow';
+import { NevePosata, useSpazioNeve } from './natale/NevePosata';
 import { Txt } from './Txt';
 import { US } from '@/constants';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -15,6 +16,7 @@ import type { Match } from '@/types';
  */
 export function FinishedMatchCard({ match: m }: { match: Match }) {
   const { c } = useTheme();
+  const spazioNeve = useSpazioNeve();
   const homeIsUs = m.homeAway === 'casa';
   const homeName = homeIsUs ? m.usName ?? US : m.opponent;
   const awayName = homeIsUs ? m.opponent : m.usName ?? US;
@@ -34,7 +36,8 @@ export function FinishedMatchCard({ match: m }: { match: Match }) {
 
   // bordo giallo come la card della diretta
   return (
-    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, gap: space.md }}>
+    <View style={{ flex: 1, borderRadius: 22, backgroundColor: c.card, borderWidth: 1.5, borderColor: 'rgba(255,213,3,0.55)', padding: space.md, paddingTop: space.md + spazioNeve, gap: space.md }}>
+      <NevePosata />
       {/* intestazione: stato partita · campionato · giornata */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs }}>
         <CircleCheck size={13} color={c.ok} strokeWidth={2.5} />

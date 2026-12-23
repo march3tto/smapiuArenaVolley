@@ -7,6 +7,7 @@ import { Txt } from './Txt';
 import { ROLE_LABEL } from '@/constants';
 import { blue, palette, space } from '@/theme/colors';
 import type { Player } from '@/types';
+import { NevePosata } from './natale/NevePosata';
 
 export function PlayerCard({ player: p, width, onPress }: { player: Player; width: number; onPress?: () => void }) {
   const name = `${p.firstName} ${p.lastName}`;
@@ -22,6 +23,7 @@ export function PlayerCard({ player: p, width, onPress }: { player: Player; widt
         // senza foto il numero di maglia va al centro, al posto di quello in basso
         <PlayerPlaceholder number={p.number} size={Math.round(width * 0.36)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: '22%' }} />
       )}
+      <NevePosata dentro />
       {p.isCaptain ? (
         <View style={{ position: 'absolute', top: 10, left: 10, backgroundColor: palette.gold, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: 999 }}>
           <Txt w={700} size={11} color={palette.onGold}>Capitana</Txt>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Ellipse, G, Path } from 'react-native-svg';
 import { useIsFocused } from 'expo-router';
 import { useInPrimoPiano, useRiduciMovimento } from './movimento';
@@ -16,8 +16,8 @@ const BIANCHE: [number, number][] = [[152, 24], [324, 28]];
 /** Durata di ogni dissolvenza tra i due gruppi di lampadine */
 const RITMO = 2400;
 
-/** Filo di luci in cima alla Home, sotto il logo, a tutta larghezza: scorre con la pagina */
-export function FiloLuci() {
+/** Filo di luci in cima alla Home, sotto il logo, a tutta larghezza: scorre con la pagina. style: per altri contenitori (es. login) */
+export function FiloLuci({ style }: { style?: StyleProp<ViewStyle> } = {}) {
   const { attivo } = useNatale();
   const aFuoco = useIsFocused();
   const primoPiano = useInPrimoPiano();
@@ -51,7 +51,7 @@ export function FiloLuci() {
   return (
     // annulla il padding laterale della schermata: il filo va da bordo a bordo
     <View pointerEvents="none" {...nascostoAgliScreenReader} onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={{ height: ALTEZZA, marginHorizontal: -space.md, marginBottom: -space.sm }}>
+      style={[{ height: ALTEZZA, marginHorizontal: -space.md, marginBottom: -space.sm }, style]}>
       {w > 0 ? (
         <>
           {strato(() => <Path d={FILO} stroke="#5B75A6" strokeWidth={1.5} fill="none" />)}

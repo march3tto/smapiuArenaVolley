@@ -23,6 +23,7 @@ import { useScoreHidden } from '@/store/PlayerProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { LeagueGame, Match } from '@/types';
 import { space } from '@/theme/colors';
+import { NevePosata, useSpazioNeve } from '@/components/natale/NevePosata';
 
 /** Altezza della barra con freccia e titolo */
 const HEADER_H = 44;
@@ -195,6 +196,7 @@ const ordina = (gs: LeagueGame[]) =>
 /** match: la nostra partita corrispondente (se è nostra), da cui l'MVP votata */
 function GameRow({ game: g, match, onPress }: { game: LeagueGame; match?: Match; onPress?: () => void }) {
   const { c } = useTheme();
+  const spazioNeve = useSpazioNeve();
   const ours = g.matchId != null;
   // diretta (bordo rosso e pallino) solo per le nostre partite: le altre in corso mostrano solo il parziale
   const live = g.status === 'live' && ours;
@@ -207,7 +209,8 @@ function GameRow({ game: g, match, onPress }: { game: LeagueGame; match?: Match;
   const conParziali = !!g.sets?.length && (played || playing) && !hidden;
 
   return (
-    <Pressy onPress={onPress} disabled={!onPress} scaleTo={0.98} style={{ borderRadius: 22, backgroundColor: c.card, borderWidth: ours ? 3 : 1, borderColor: border, padding: ours ? space.md - 2 : space.md, gap: space.sm }}>
+    <Pressy onPress={onPress} disabled={!onPress} scaleTo={0.98} style={{ borderRadius: 22, backgroundColor: c.card, borderWidth: ours ? 3 : 1, borderColor: border, padding: ours ? space.md - 2 : space.md, paddingTop: (ours ? space.md - 2 : space.md) + spazioNeve, gap: space.sm }}>
+      <NevePosata />
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm }}>
         {live ? <LiveDot size={7} /> : null}
         <Txt w={600} size={13} color="muted" center>

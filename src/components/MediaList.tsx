@@ -10,6 +10,7 @@ import { usePlayer } from '@/store/PlayerProvider';
 import { palette, space } from '@/theme/colors';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { MediaItem } from '@/types';
+import { NevePosata, useSpazioNeve } from './natale/NevePosata';
 
 /** Copertina e link di un video (YouTube: riferimento = id) o podcast (riferimento = URL) */
 export function mediaLinks(m: MediaItem) {
@@ -35,6 +36,7 @@ export function useOpenMedia() {
 /** Video e podcast della tabella "media": quelli su YouTube si aprono nel player interno */
 export function MediaList({ items }: { items: MediaItem[] }) {
   const { c } = useTheme();
+  const spazioNeve = useSpazioNeve();
   const openMedia = useOpenMedia();
   return (
     <View style={{ gap: space.sm }}>
@@ -42,7 +44,8 @@ export function MediaList({ items }: { items: MediaItem[] }) {
         const { video, cover } = mediaLinks(m);
         return (
           <Pressy key={m.id} onPress={() => openMedia(m)} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={m.title}
-            style={{ flexDirection: 'row', gap: space.md, padding: space.sm, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.line }}>
+            style={{ flexDirection: 'row', gap: space.md, padding: space.sm, paddingTop: space.sm + spazioNeve, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.line }}>
+            <NevePosata />
             <View style={{ width: 112, minHeight: 63, alignSelf: 'stretch', borderRadius: 12, overflow: 'hidden', backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
               {cover ? <Image source={cover} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" /> : null}
               {video ? (

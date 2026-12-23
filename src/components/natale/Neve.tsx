@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { caso, useInPrimoPiano, useRiduciMovimento } from './movimento';
 import { nascostoAgliScreenReader, useNatale } from './NataleProvider';
@@ -95,4 +95,14 @@ export function Neve() {
       <Fiocchi larghezza={dim.w} altezza={dim.h} colore={coloreFiocchi(mode)} inMovimento={aFuoco && primoPiano} />
     </View>
   );
+}
+
+/** Neve della schermata di accesso: sempre bianca (la schermata è scura anche col tema chiaro), sulla foto a tutto schermo */
+export function NeveLogin() {
+  const { attivo } = useNatale();
+  const { width, height } = useWindowDimensions();
+  const aFuoco = useIsFocused();
+  const primoPiano = useInPrimoPiano();
+  if (!attivo) return null;
+  return <Fiocchi larghezza={width} altezza={height} colore="#FFFFFF" inMovimento={aFuoco && primoPiano} numero={35} />;
 }
