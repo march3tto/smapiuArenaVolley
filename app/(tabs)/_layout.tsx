@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { LoadingScreen } from '@/components/LoadingScreen';
+import { Nevicata } from '@/components/Natale';
 import { TabBar } from '@/components/TabBar';
 import { TopBar } from '@/components/TopBar';
 import { WelcomeTutorial } from '@/components/WelcomeTutorial';
@@ -37,6 +38,8 @@ export default function TabsLayout() {
         <Tabs.Screen name="news" options={{ title: 'News' }} />
         <Tabs.Screen name="altro" options={{ title: 'Altro' }} />
       </Tabs>
+      {/* neve solo nel periodo natalizio: sopra le schermate ma senza bloccare i tocchi */}
+      <Nevicata />
       {/* dopo le tab, così copre anche tab bar e top bar */}
       {guida ? <WelcomeTutorial /> : null}
     </>
