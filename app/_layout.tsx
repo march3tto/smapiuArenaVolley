@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -21,6 +21,7 @@ import { AdPopup } from '@/components/AdPopup';
 import { ConsentGate } from '@/components/ConsentGate';
 import { PwaUpdater } from '@/components/PwaUpdater';
 import { useScreenCaptureGuard } from '@/components/ScreenCaptureGuard';
+import { UpdatePopup } from '@/components/UpdatePopup';
 import { ToastProvider } from '@/components/Toast';
 import { FONT } from '@/theme/colors';
 import { useAperturaNotifiche } from '@/notifications';
@@ -78,6 +79,8 @@ function RootStack() {
   }, [recovering, pathname, router]);
   // durante il recupero password niente pubblicità né richiesta consensi sopra il modulo
   const overlay = !recovering && pathname !== '/reset-password';
+  // avviso di aggiornamento aperto: la pubblicità aspetta
+  const [aggiornamento, setAggiornamento] = useState(false);
   // solo il tocco sulle notifiche: il permesso si chiede esclusivamente da Impostazioni
   useAperturaNotifiche();
   const header = {
@@ -125,7 +128,9 @@ function RootStack() {
       {/* diretta video: agganciata nella Live o in finestrella sopra qualsiasi schermata */}
       <FloatingPlayer />
       {/* pubblicità al centro dello schermo, con la frequenza indicata nella tabella pubblicita (mai durante la guida di benvenuto) */}
-      {overlay && ready && !daMostrare && !(user && consentStatus === 'mancanti') ? <AdPopup /> : null}
+      {overlay && ready && !daMostrare && !(user && consentStatus === 'mancanti') ? <AdPopup inAttesa={aggiornamento} /> : null}
+      {/* aggiornamento disponibile sugli store: in Home, una volta per apertura, prima della pubblicità */}
+      {overlay && ready && !daMostrare && !(user && consentStatus === 'mancanti') ? <UpdatePopup onAperto={setAggiornamento} /> : null}
       {/* sopra tutto (navigazione compresa) finché mancano i consensi obbligatori */}
       {overlay && user && consentStatus === 'mancanti' ? <ConsentGate /> : null}
       {/* solo PWA: avviso "Nuova versione disponibile" (sul nativo non mostra nulla) */}

@@ -29,8 +29,9 @@ const SKIP = ['/login', '/auth/callback', '/elimina-account'];
  * salvate, quindi riaprire l'app non la ripropone subito). Con più pubblicità pronte esce quella vista meno di recente.
  * Riquadro piccolo che non blocca l'app: si chiude con la X o da solo dopo 15 secondi.
  * Non compare per gli utenti registrati che l'hanno eliminata dalle Impostazioni.
+ * inAttesa: un'altra finestra è aperta (l'avviso di aggiornamento): si riprova al controllo successivo.
  */
-export function AdPopup() {
+export function AdPopup({ inAttesa = false }: { inAttesa?: boolean }) {
   const { ads, loading } = useData();
   const { adsHidden } = useApp();
   const pathname = usePathname();
@@ -39,7 +40,7 @@ export function AdPopup() {
   // stato letto dal timer senza ricrearlo a ogni cambio di schermata
   const state = useRef({ ads, blocked: true, open: false });
   useEffect(() => {
-    state.current = { ads, blocked: adsHidden || loading || SKIP.includes(pathname), open: ad !== null };
+    state.current = { ads, blocked: inAttesa || adsHidden || loading || SKIP.includes(pathname), open: ad !== null };
   });
 
   // controllo condiviso da timer, ritorno in primo piano e fine del caricamento
