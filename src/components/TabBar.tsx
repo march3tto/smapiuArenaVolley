@@ -6,7 +6,8 @@ import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { Check, House, LayoutGrid, Megaphone, Users } from 'lucide-react-native';
+import { Check, House, LayoutGrid, Users } from 'lucide-react-native';
+import { MegaphoneIcon } from './MegaphoneIcon';
 import { NeveBarra } from './natale/NeveBarra';
 import { Pressy } from './Pressy';
 import { ScoreboardIcon } from './ScoreboardIcon';
@@ -22,7 +23,7 @@ const ICONS: Record<string, TabIcon> = {
   index: House,
   risultati: ScoreboardIcon,
   squadra: Users,
-  news: Megaphone,
+  news: MegaphoneIcon,
   altro: LayoutGrid,
 };
 
