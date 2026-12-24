@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, View } from 'react-native';
 import { usePathname } from 'expo-router';
-import { CircleArrowUp, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { Pressy } from './Pressy';
 import { Txt } from './Txt';
 import { loadJSON, saveJSON } from '@/lib/storage';
@@ -77,17 +77,10 @@ export function UpdatePopup({ onAperto }: { onAperto?: (aperto: boolean) => void
         width: '100%', maxWidth: 340, borderRadius: 22, backgroundColor: palette.gold, padding: space.md, gap: space.md,
         transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
       }}>
-        <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center', paddingRight: space.lg }}>
-          <CircleArrowUp size={40} color={INK} strokeWidth={1.8} />
-          <View style={{ flex: 1, gap: space.xs }}>
-            <Txt display w={900} size={18} color={INK}>Aggiornamento disponibile</Txt>
-            <Txt size={12.5} color={INK} style={{ lineHeight: 17 }}>
-              È uscita la versione {mostra.versione} dell’app: aggiornala per avere le ultime novità e correzioni.
-            </Txt>
-          </View>
-        </View>
+        {/* solo il titolo: lascia spazio alla X in alto a destra */}
+        <Txt display w={900} size={18} color={INK} style={{ paddingRight: space.xl, minHeight: 28, textAlignVertical: 'center' }}>Aggiornamento disponibile</Txt>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <Pressy onPress={aggiorna} scaleTo={0.96} accessibilityRole="link" accessibilityLabel="Aggiorna dallo store"
+          <Pressy onPress={aggiorna} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Aggiorna alla versione ${mostra.versione} dallo store`}
             style={{ flex: 1, height: 40, borderRadius: 20, backgroundColor: INK, alignItems: 'center', justifyContent: 'center' }}>
             <Txt w={800} size={14} color={palette.gold}>Aggiorna</Txt>
           </Pressy>
