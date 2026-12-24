@@ -77,8 +77,8 @@ export function UpdatePopup({ onAperto }: { onAperto?: (aperto: boolean) => void
         width: '100%', maxWidth: 340, borderRadius: 22, backgroundColor: palette.gold, padding: space.md, gap: space.md,
         transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
       }}>
-        {/* solo il titolo: lascia spazio alla X in alto a destra */}
-        <Txt display w={900} size={18} color={INK} style={{ paddingRight: space.xl, minHeight: 28, textAlignVertical: 'center' }}>Aggiornamento disponibile</Txt>
+        {/* solo il titolo, centrato: stesso margine ai due lati, così non finisce sotto la X in alto a destra */}
+        <Txt display w={900} size={18} color={INK} center style={{ paddingHorizontal: space.xl, minHeight: 28, textAlignVertical: 'center' }}>Aggiornamento disponibile</Txt>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Pressy onPress={aggiorna} scaleTo={0.96} accessibilityRole="link" accessibilityLabel={`Aggiorna alla versione ${mostra.versione} dallo store`}
             style={{ flex: 1, height: 40, borderRadius: 20, backgroundColor: INK, alignItems: 'center', justifyContent: 'center' }}>
