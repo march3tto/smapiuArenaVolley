@@ -13,7 +13,6 @@ import { FacebookIcon } from '@/components/FacebookIcon';
 import { GoogleIcon } from '@/components/GoogleIcon';
 import { Txt } from '@/components/Txt';
 import { FiloLuci } from '@/components/natale/FiloLuci';
-import { NeveLogin } from '@/components/natale/Neve';
 import { useNatale } from '@/components/natale/NataleProvider';
 import { NevePosata, useSpazioNeve } from '@/components/natale/NevePosata';
 import { useToast } from '@/components/Toast';
@@ -157,8 +156,6 @@ function LoginScreen() {
       {/* foto dell'Arena a tutto schermo, velata in alto per leggere i testi */}
       <Image source={LOGIN_PHOTO} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
       <LinearGradient colors={['rgba(14,34,64,0.75)', 'rgba(14,34,64,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: height * 0.4 }} />
-      {/* tema natalizio: neve che cade sulla foto, dietro testi e pannello */}
-      <NeveLogin />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', gap: space.xl, paddingBottom: insets.bottom + space.xxl + space.md }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {/* tema natalizio: filo di luci da bordo a bordo sopra il logo, che scende un po' per fargli posto */}

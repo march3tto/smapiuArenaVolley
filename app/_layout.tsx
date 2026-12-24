@@ -15,6 +15,7 @@ import { LiveProvider } from '@/store/LiveProvider';
 import { LineupProvider } from '@/store/LineupProvider';
 import { PlayerProvider } from '@/store/PlayerProvider';
 import { NataleProvider } from '@/components/natale/NataleProvider';
+import { NeveOvunque } from '@/components/natale/Neve';
 import { FloatingPlayer } from '@/components/FloatingPlayer';
 import { AdPopup } from '@/components/AdPopup';
 import { ConsentGate } from '@/components/ConsentGate';
@@ -119,6 +120,8 @@ function RootStack() {
         {/* link dell'email "reimposta password": arenavolley://reset-password?code=… */}
         <Stack.Screen name="reset-password" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
+      {/* tema natalizio: fiocchi davanti a tutte le schermate e alle card, senza intercettare i tocchi */}
+      <NeveOvunque />
       {/* diretta video: agganciata nella Live o in finestrella sopra qualsiasi schermata */}
       <FloatingPlayer />
       {/* pubblicità al centro dello schermo, con la frequenza indicata nella tabella pubblicita (mai durante la guida di benvenuto) */}

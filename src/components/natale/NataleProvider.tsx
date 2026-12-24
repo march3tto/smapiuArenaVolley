@@ -11,6 +11,9 @@ interface NataleCtx {
   setAttivo: (v: boolean) => void;
   /** La scelta salvata è stata letta: prima di allora le decorazioni non si mostrano, così non compaiono e spariscono a metà */
   pronto: boolean;
+  /** Una schermata ha già la sua neve (il caricamento): quella che cade su tutta l'app si nasconde */
+  nevePropria: boolean;
+  setNevePropria: (v: boolean) => void;
 }
 
 const Ctx = createContext<NataleCtx | null>(null);
@@ -21,6 +24,7 @@ export function NataleProvider({ children }: { children: ReactNode }) {
   const [periodo, setPeriodo] = useState(() => inPeriodoNatale(new Date()));
   const [scelta, setScelta] = useState<boolean | null>(null);
   const [pronto, setPronto] = useState(false);
+  const [nevePropria, setNevePropria] = useState(false);
 
   useEffect(() => {
     loadJSON<boolean>(KEY).then((v) => {
@@ -42,7 +46,8 @@ export function NataleProvider({ children }: { children: ReactNode }) {
     saveJSON(KEY, v);
   }, []);
 
-  const value = useMemo(() => ({ periodo, attivo: pronto && periodo && scelta !== false, setAttivo, pronto }), [periodo, scelta, setAttivo, pronto]);
+  const value = useMemo(() => ({ periodo, attivo: pronto && periodo && scelta !== false, setAttivo, pronto, nevePropria, setNevePropria }),
+    [periodo, scelta, setAttivo, pronto, nevePropria]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

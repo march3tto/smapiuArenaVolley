@@ -7,7 +7,6 @@ import { Card } from '@/components/Card';
 import { LiveCard } from '@/components/LiveCard';
 import { MediaStrip } from '@/components/MediaStrip';
 import { FiloLuci } from '@/components/natale/FiloLuci';
-import { Neve } from '@/components/natale/Neve';
 import { NewsSlider } from '@/components/NewsSlider';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -37,7 +36,7 @@ export default function Home() {
   const sponsorBanner = <SponsorBanner sponsors={sponsors} onPress={() => router.navigate('/altro')} />;
 
   return (
-    <Screen onRefresh={refresh} sfondo={<Neve />}>
+    <Screen onRefresh={refresh}>
       <FiloLuci />
       {error ? (
         <Card style={{ borderColor: 'rgba(255,122,136,0.4)' }}>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useIsFocused } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { caso, useInPrimoPiano, useRiduciMovimento } from './movimento';
 import { nascostoAgliScreenReader, useNatale } from './NataleProvider';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -81,28 +81,18 @@ export function Fiocchi({ larghezza, altezza, colore, inMovimento = true, numero
   );
 }
 
-/** Neve della Home: sta tra lo sfondo e il contenuto (si vede solo tra una card e l'altra), ferma quando la Home non è a fuoco */
-export function Neve() {
-  const { attivo } = useNatale();
+/**
+ * Neve su tutta l'app: sopra schermate, card e barre, sotto diretta video, pubblicità e avvisi.
+ * Non intercetta i tocchi. Bianca sul tema scuro e sul login (sempre scuro), azzurra sul tema chiaro.
+ * Si ferma con l'app in background; si nasconde dove una schermata ha già la sua neve (il caricamento).
+ */
+export function NeveOvunque() {
+  const { attivo, nevePropria } = useNatale();
   const { mode } = useTheme();
-  const aFuoco = useIsFocused();
-  const primoPiano = useInPrimoPiano();
-  const [dim, setDim] = useState({ w: 0, h: 0 });
-  if (!attivo) return null;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}
-      onLayout={(e) => setDim({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      <Fiocchi larghezza={dim.w} altezza={dim.h} colore={coloreFiocchi(mode)} inMovimento={aFuoco && primoPiano} />
-    </View>
-  );
-}
-
-/** Neve della schermata di accesso: sempre bianca (la schermata è scura anche col tema chiaro), sulla foto a tutto schermo */
-export function NeveLogin() {
-  const { attivo } = useNatale();
   const { width, height } = useWindowDimensions();
-  const aFuoco = useIsFocused();
+  const pathname = usePathname();
   const primoPiano = useInPrimoPiano();
-  if (!attivo) return null;
-  return <Fiocchi larghezza={width} altezza={height} colore="#FFFFFF" inMovimento={aFuoco && primoPiano} numero={35} />;
+  if (!attivo || nevePropria) return null;
+  const colore = pathname === '/login' ? '#FFFFFF' : coloreFiocchi(mode);
+  return <Fiocchi larghezza={width} altezza={height} colore={colore} inMovimento={primoPiano} numero={30} />;
 }

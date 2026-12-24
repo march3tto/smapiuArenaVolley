@@ -38,7 +38,12 @@ export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
   const insets = useSafeAreaInsets();
   const [still, setStill] = useState<boolean | null>(null);
   // tema natalizio deciso una volta sola, appena la scelta salvata è letta: le decorazioni non cambiano a metà animazione
-  const { attivo, pronto } = useNatale();
+  const { attivo, pronto, setNevePropria } = useNatale();
+  // qui la neve è già nel paesaggio: quella che cade su tutta l'app si nasconde finché il caricamento è a schermo
+  useEffect(() => {
+    setNevePropria(true);
+    return () => setNevePropria(false);
+  }, [setNevePropria]);
   const [natale, setNatale] = useState<boolean | null>(null);
   if (pronto && natale === null) setNatale(attivo);
   const endRef = useRef(onIntroEnd);
